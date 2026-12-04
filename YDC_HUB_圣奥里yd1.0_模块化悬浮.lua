@@ -126,7 +126,6 @@ local function patchWindSource(source, oldText, newText)
     return string.sub(source, 1, first - 1) .. newText .. string.sub(source, last + 1), true
 end
 
--- 通知容器：顶部居中排列
 windSource = patchWindSource(
     windSource,
     'Position=UDim2.new(1,-29,0,56)',
@@ -143,7 +142,6 @@ windSource = patchWindPattern(
     'HorizontalAlignment="Center",SortOrder="LayoutOrder",VerticalAlignment="Top",Padding=UDim.new(0,8)'
 )
 
--- 计时进度条：从提示框整块覆盖改为底部 3px 细条
 windSource = patchWindPattern(
     windSource,
     'Size=UDim2.new%(0,0,1,0%),%s*BackgroundTransparency=%.95',
@@ -1660,9 +1658,6 @@ local function startAutoCuff()
 end
 
 
--- ============================================================
--- 玩家功能
--- ============================================================
 local PlayerConfig = {
 	walkEnabled = false,
 	walkSpeed = 200,
@@ -2179,7 +2174,6 @@ local function createMainWindow()
 })
 	local mainFrame = mainWindow.UIElements.Main
 	if mainFrame then
-		-- YDC HUB 自定义背景图片
 pcall(function()
     local url = "https://cdn.html2.link/images/cLNzXwwC5UiqOo7NtsFpG/f-W-Df324fVF44b5HsCQk.png"
 
@@ -2203,8 +2197,17 @@ pcall(function()
     bg.ScaleType = Enum.ScaleType.Crop
     bg.ZIndex = 0
     bg.Parent = mainFrame
+
+    local brighten = Instance.new("Frame")
+    brighten.Name = "YDC_BackgroundBrighten"
+    brighten.Size = UDim2.fromScale(1, 1)
+    brighten.Position = UDim2.fromScale(0, 0)
+    brighten.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    brighten.BackgroundTransparency = 0.72
+    brighten.BorderSizePixel = 0
+    brighten.ZIndex = 1
+    brighten.Parent = bg
 end)
-		-- 保留背景图片，取消黑色底层遮罩
 		mainFrame.BackgroundTransparency = 1
 		for _, child in ipairs(mainFrame:GetChildren()) do
 			if child:IsA("UICorner") then
@@ -2509,9 +2512,6 @@ end)
 			PlayerConfig.infiniteJump = v
 		end
 	})
-	--========================================
--- YDC HUB 飞天控制模块
---========================================
 
 playerFlyToggle = PlayerTab:Toggle({
     Title = "开启/关闭飞天",
