@@ -129,7 +129,7 @@ end
 windSource = patchWindSource(
     windSource,
     'Position=UDim2.new(1,-29,0,56)',
-    'Position=UDim2.new(0.5,0,0,12)'
+    'Position=UDim2.new(0,12,0,12)'
 )
 local function patchWindPattern(source, pattern, replacement)
     local patched, count = string.gsub(source, pattern, replacement, 1)
@@ -263,7 +263,7 @@ local ghostQuickButton
 local ghostQuickRainbow
 local ghostQuickLocked = false
 local ghostQuickShown = false
-local ghostQuickPos = UDim2.new(0, 100, 0.5, - 25)
+local ghostQuickPos = UDim2.new(0, 10, 0, 10)
 local function clearGhostConnections()
 	for _, conn in ipairs(ghostConnections) do
 		pcall(function()
@@ -1684,7 +1684,7 @@ local playerQuickGui
 local playerQuickButton
 local playerQuickShown = false
 local playerQuickLocked = false
-local playerQuickPos = UDim2.new(0, 100, 0.5, - 25)
+local playerQuickPos = UDim2.new(0, 10, 0, 55)
 local playerQuickRainbow
 local playerFlyToggle
 local PlayerControls = nil
@@ -2012,7 +2012,7 @@ local vehicleQuickGui
 local vehicleQuickButton
 local vehicleQuickShown = false
 local vehicleQuickLocked = false
-local vehicleQuickPos = UDim2.new(0, 10, 0.5, - 25)
+local vehicleQuickPos = UDim2.new(0, 10, 0, 100)
 local vehicleQuickRainbow
 local function updateVehicleQuick()
 	if vehicleQuickButton then
@@ -2216,7 +2216,7 @@ end)
 		end
 	end
 	if mainWindow.UIElements and mainWindow.UIElements.Main then
-		mainWindow.UIElements.Main.Position = UDim2.new(0, 94, 0, 70)
+		mainWindow.UIElements.Main.Position = UDim2.new(0, 94, 0, 10)
 	end
 	local Home = mainWindow:Tab({
 		Title = "主页",
@@ -2243,8 +2243,8 @@ end)
 	dock.Name = "Dock"
 	dock.Size = UDim2.new(0, 76, 0, 0)
 	dock.AutomaticSize = Enum.AutomaticSize.Y
-	dock.Position = UDim2.new(0, 10, 0.5, 0)
-	dock.AnchorPoint = Vector2.new(0, 0.5)
+	dock.Position = UDim2.new(0, 10, 0, 10)
+	dock.AnchorPoint = Vector2.new(0, 0)
 	dock.BackgroundColor3 = Color3.fromRGB(13, 15, 18)
 	dock.BackgroundTransparency = 0.12
 	dock.BorderSizePixel = 0
@@ -2356,8 +2356,8 @@ end)
 		local moduleFrame = moduleWindow.UIElements and moduleWindow.UIElements.Main
 		if moduleFrame then
 			moduleFrame.Position = UDim2.new(
-				0, 100 + ((moduleIndex - 1) % 3) * 34,
-				0, 55 + math.floor((moduleIndex - 1) / 3) * 28
+				0, 94 + ((moduleIndex - 1) % 3) * 30,
+				0, 10 + math.floor((moduleIndex - 1) / 3) * 26
 			)
 		end
 
