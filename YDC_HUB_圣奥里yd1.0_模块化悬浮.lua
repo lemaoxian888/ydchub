@@ -2169,6 +2169,7 @@ local function createMainWindow()
 		ScrollBarEnabled = true,
 		Background = nil,
 		BackgroundImageTransparency = 0.25,
+		Radius = 0,
 	})
 	isWindowOpen = true
 	local Gui = mainWindow.Parent
