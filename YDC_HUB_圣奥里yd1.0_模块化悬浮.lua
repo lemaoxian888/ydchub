@@ -2290,6 +2290,7 @@ end)
 	shortcutTitle.TextColor3 = Color3.fromRGB(238, 241, 245)
 	shortcutTitle.TextSize = 11
 	shortcutTitle.TextXAlignment = Enum.TextXAlignment.Left
+	shortcutTitle.Active = true
 	shortcutTitle.Parent = shortcutHeader
 
 	local function makeHeaderButton(name, text, xOffset, width)
@@ -2554,9 +2555,28 @@ end)
 	end)
 
 	local Section = {}
+	local sectionGroups = {
+		["核心功能"] = "角色与生存",
+		["角色设置"] = "角色与生存",
+		["任务收益"] = "任务与收益",
+		["战斗辅助"] = "战斗系统",
+		["精准瞄准"] = "战斗系统",
+		["狂暴设置"] = "战斗系统",
+		["范围调整"] = "战斗系统",
+		["警务工具"] = "警务与信息",
+		["透视信息"] = "警务与信息",
+	}
+	local sectionContainers = {}
 	function Section:Tab(tabConfig)
 		local title = tabConfig.Title or "功能"
-		return mainWindow:Tab({
+		local groupName = sectionGroups[title] or "其他功能"
+		if not sectionContainers[groupName] then
+			sectionContainers[groupName] = mainWindow:Section({
+				Title = groupName,
+				Opened = true,
+			})
+		end
+		return sectionContainers[groupName]:Tab({
 			Title = title,
 			Locked = false,
 		})
