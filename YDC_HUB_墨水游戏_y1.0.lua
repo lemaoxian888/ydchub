@@ -2179,7 +2179,7 @@ end
 
 local InformationGroup = Tabs.Main:AddRightGroupbox("Information") do
     InformationGroup:AddLabel("欢迎使用 YDC HUB")
-    InformationGroup:AddLabel("Make sure to join our discord \n server for updates!")
+    InformationGroup:AddLabel("墨水游戏脚本 · Version y1.0")
     InformationGroup:AddLabel("")
     InformationGroup:AddLabel("YDC HUB · 墨水游戏")
     InformationGroup:AddButton("Unload", function() Library:Unload() end)
@@ -2892,6 +2892,8 @@ Library:GiveSignal(Players.PlayerAdded:Connect(function(player)
 end))
 
 task.spawn(function() pcall(Script.Functions.OnLoad) end)
+
+createShortcuts()
 
 Library:OnUnload(function()
     pcall(function()
