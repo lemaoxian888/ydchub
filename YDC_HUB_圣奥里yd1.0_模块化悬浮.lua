@@ -2187,8 +2187,8 @@ local function createMainWindow()
 	end
 	mainWindow:EditOpenButton({
 	Title = "YDC HUB · y1.1",
-	Enabled = false,
-	CornerRadius = UDim.new(0, 2),
+	Enabled = true,
+	CornerRadius = UDim.new(0, 0),
 	StrokeThickness = 1,
 	Color = ColorSequence.new(Color3.fromRGB(125, 135, 145)),
 	Draggable = false,
@@ -2230,11 +2230,16 @@ pcall(function()
     brighten.Parent = bg
 end)
 		mainFrame.BackgroundTransparency = 1
-		for _, child in ipairs(mainFrame:GetChildren()) do
-			if child:IsA("UICorner") then
-				child:Destroy()
+		for _, obj in ipairs(Gui:GetDescendants()) do
+			if obj:IsA("UICorner") then
+				obj.CornerRadius = UDim.new(0, 0)
 			end
 		end
+		Gui.DescendantAdded:Connect(function(obj)
+			if obj:IsA("UICorner") then
+				obj.CornerRadius = UDim.new(0, 0)
+			end
+		end)
 	end
 	local moduleWindows = {}
 	local dockGui = Instance.new("ScreenGui")
