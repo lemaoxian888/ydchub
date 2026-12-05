@@ -2186,7 +2186,7 @@ local function createMainWindow()
 		Gui.DescendantAdded:Connect(applyFont)
 	end
 	mainWindow:EditOpenButton({
-	Title = "YDC HUB · y1.0",
+	Title = "YDC HUB · y1.1",
 	Enabled = false,
 	CornerRadius = UDim.new(0, 2),
 	StrokeThickness = 1,
