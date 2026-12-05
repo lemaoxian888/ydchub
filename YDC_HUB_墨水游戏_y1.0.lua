@@ -2,16 +2,13 @@ if not getgenv().shared then
     getgenv().shared = {}
 end
 
-if not getgenv().RTaOHUB_loaded then
-    getgenv().RTaOHUB_loaded = true
-else
-    local suc = pcall(function()
-        shared.RTaOHUB_InkGame_Library:Unload()
+if getgenv().YDC_InkGame_loaded then
+    pcall(function()
+        local old = shared.YDC_InkGame_Library
+        if old and old.Unload then old:Unload() end
     end)
-    if not suc then
-        return 
-    end
 end
+getgenv().YDC_InkGame_loaded = true
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -66,7 +63,7 @@ local function applyEffects(character)
 	end)
 
 	levelText:GetPropertyChangedSignal("Text"):Connect(function()
-		local correctText = isOwner and "[ RTaO - OWNER ]" or "[ RTaO - MEMBER ]"
+		local correctText = isOwner and "[ YDC HUB - OWNER ]" or "[ YDC HUB - MEMBER ]"
 		if levelText.Text ~= correctText then
 			levelText.Text = correctText
 		end
@@ -185,7 +182,7 @@ local function getCategoryTab(category, groupName)
         ["Hide and Seek ESP"] = "透视",
         ["ESP Settings"] = "透视设置",
         ["Self"] = "透视设置",
-        ["DYHUB / Feature"] = "核心功能",
+        ["YDC HUB / 核心功能"] = "核心功能",
         ["Red Light / Green Light"] = "红绿灯",
         ["Dalgona Game"] = "木糖饼",
         ["Tug Of War"] = "拔河",
@@ -765,7 +762,7 @@ function Script.Functions.Alert(message: string, time_obj: number)
 end
 
 function Script.Functions.Warn(message: string)
-    warn("WARN - RTaOHUB:", message)
+    warn("WARN - YDC HUB:", message)
 end
 
 function Script.Functions.ESP(args: ESP)
@@ -1071,7 +1068,7 @@ Script.Functions.RevealGlassBridge = function()
         AnnouncementOneLine = true,
         FasterTween = true,
         DisplayTime = 10,
-        AnnouncementDisplayText = "[DYHUB]: Safe tiles are green, breakable tiles are red!"
+        AnnouncementDisplayText = "[YDC HUB]: Safe tiles are green, breakable tiles are red!"
     })
 end
 
@@ -1083,9 +1080,9 @@ Script.Functions.OnLoad = function()
         end
     }
 
-    Script.Functions.EffectsNotification("DYHUB - Ink Game loaded!", 5)
-    Script.Functions.EffectsNotification("DYHUB - Press Fix Camera first!", 5)
-    Script.Functions.EffectsNotification("Join our (dsc.gg/dyhub)", 5)
+    Script.Functions.EffectsNotification("YDC HUB · 墨水游戏已加载", 5)
+    Script.Functions.EffectsNotification("YDC HUB · 请先修复摄像机", 5)
+    Script.Functions.EffectsNotification("YDC HUB · 墨水游戏", 5)
 end
 
 function Script.Functions.EffectsNotification(text, dur)
@@ -1403,60 +1400,7 @@ Script.Functions.FireForkRemote = function()
     
 end
 
-Script.Functions.JoinDiscordServer = function()
-    local sInvite = "https://dsc.gg/dyhub"
-    
-    local function getInviteCode(sInvite)
-        for i = #sInvite, 1, -1 do
-            local char = sInvite:sub(i, i)
-            if char == "/" then
-                return sInvite:sub(i + 1, #sInvite)
-            end
-        end
-        return sInvite
-    end
-    
-    local function getInviteData(sInvite)
-        local success, result = pcall(function()
-            return HttpService:JSONDecode(request({
-                Url = "https://ptb.discord.com/api/invites/".. getInviteCode(sInvite),
-                Method = "GET"
-            }).Body)
-        end)
-        if not success then
-            warn("Failed to get invite data:\n".. result)
-            return
-        end
-        return success, result
-    end
-
-    local success, result = getInviteData(sInvite)
-	if success and result then
-        request({
-            Url = "http://127.0.0.1:6463/rpc?v=1",
-            Method = "POST",
-            Headers = {
-                ["Content-Type"] = "application/json",
-                ["Origin"] = "https://discord.com"
-            },
-            Body = HttpService:JSONEncode({
-                cmd = "INVITE_BROWSER",
-                args = {
-                    code = result.code
-                },
-                nonce = HttpService:GenerateGUID(false)
-            })
-        })
-	end
-    pcall(function()
-        setclipboard("dsc.gg/dyhub")
-    end)
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "DYHUB Discord - dsc.gg/dyhub",
-        Text = "Copied to clipboard (dsc.gg/dyhub)",
-        Duration = 10,
-    })
-end
+Script.Functions.JoinDiscordServer = function() end
 
 function Script.Functions.GetDalgonaRemote()
     return game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):FindFirstChild("DALGONATEMPREMPTE")
@@ -1828,7 +1772,7 @@ local SelfGroupBox = Tabs.Visuals:AddRightGroupbox("Self") do
     })
 end
 
-local FunGroupBox = Tabs.Main:AddLeftGroupbox("DYHUB / Feature") do
+local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
     FunGroupBox:AddToggle("InkGameAutowin", {
         Text = "Auto Win (All)",
         Default = false
@@ -2230,10 +2174,10 @@ local RebelGroup = Tabs.Main:AddLeftGroupbox("Rebel") do
 end
 
 local InformationGroup = Tabs.Main:AddRightGroupbox("Information") do
-    InformationGroup:AddLabel("Welcome to DYHUB!")
+    InformationGroup:AddLabel("欢迎使用 YDC HUB")
     InformationGroup:AddLabel("Make sure to join our discord \n server for updates!")
     InformationGroup:AddLabel("")
-    InformationGroup:AddButton("Join Discord Server", Script.Functions.JoinDiscordServer)
+    InformationGroup:AddLabel("YDC HUB · 墨水游戏")
     InformationGroup:AddButton("Unload", function() Library:Unload() end)
 end
 
@@ -2968,7 +2912,7 @@ MenuGroup:AddToggle("KeybindMenuOpen", { Default = false, Text = "Open Keybind M
 MenuGroup:AddToggle("ShowCustomCursor", {Text = "Custom Cursor", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end})
 MenuGroup:AddDivider()
 MenuGroup:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = false, Text = "Menu keybind" })
-MenuGroup:AddButton("Join Discord Server", Script.Functions.JoinDiscordServer)
+MenuGroup:AddLabel("YDC HUB · y1.0")
 MenuGroup:AddButton("Unload", function() Library:Unload() end)
 
 CreditsGroup:AddLabel("YDC HUB - Python / Dex")
