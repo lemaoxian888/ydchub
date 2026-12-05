@@ -2570,13 +2570,31 @@ end)
 	function Section:Tab(tabConfig)
 		local title = tabConfig.Title or "功能"
 		local groupName = sectionGroups[title] or "其他功能"
-		if not sectionContainers[groupName] then
-			sectionContainers[groupName] = mainWindow:Section({
-				Title = groupName,
-				Opened = true,
-			})
+		if sectionContainers[groupName] == nil then
+			local ok, group = pcall(function()
+				return mainWindow:Section({
+					Title = groupName,
+					Opened = true,
+				})
+			end)
+			if ok and group and type(group.Tab) == "function" then
+				sectionContainers[groupName] = group
+			else
+				sectionContainers[groupName] = false
+			end
 		end
-		return sectionContainers[groupName]:Tab({
+		if sectionContainers[groupName] then
+			local ok, tab = pcall(function()
+				return sectionContainers[groupName]:Tab({
+					Title = title,
+					Locked = false,
+				})
+			end)
+			if ok and tab then
+				return tab
+			end
+		end
+		return mainWindow:Tab({
 			Title = title,
 			Locked = false,
 		})
