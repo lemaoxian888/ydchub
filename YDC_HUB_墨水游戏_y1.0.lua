@@ -2924,7 +2924,7 @@ CreditsGroup:AddLabel("墨水游戏脚本")
 CreditsGroup:AddLabel("YDC HUB UI - WindUI")
 CreditsGroup:AddLabel("版本：y1.0")
 CreditsGroup:AddLabel("界面：WindUI")
-CreditsGroup:AddLabel("Please notify me if you want to buy \n Premium (@dyumraisgoodguy#6969 on discord)")
+CreditsGroup:AddLabel("YDC HUB Team")
 
 Library.ToggleKeybind = Options.MenuKeybind
 
