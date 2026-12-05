@@ -161,6 +161,10 @@ local function makeToggle(key, config, widget)
         value = value == true
         if self.Value == value then return end
         self.Value = value
+        pcall(function()
+            if self.Widget and self.Widget.Set then self.Widget:Set(value)
+            elseif self.Widget and self.Widget.SetValue then self.Widget:SetValue(value) end
+        end)
         safeCall(self.ConfigCallback, value)
         for _, callback in ipairs(self.Listeners) do
             safeCall(callback, value)
