@@ -2485,67 +2485,6 @@ end)
 		end
 	end)
 
-	local restoreButton = Instance.new("TextButton")
-	restoreButton.Name = "RestoreMainWindow"
-	restoreButton.Size = UDim2.fromOffset(108, 30)
-	restoreButton.Position = UDim2.new(0.5, -54, 0, 12)
-	restoreButton.BackgroundColor3 = Color3.fromRGB(15, 17, 20)
-	restoreButton.BackgroundTransparency = 0.22
-	restoreButton.BorderSizePixel = 0
-	restoreButton.Font = Enum.Font.GothamSemibold
-	restoreButton.Text = "打开 YDC HUB"
-	restoreButton.TextColor3 = Color3.fromRGB(240, 242, 245)
-	restoreButton.TextSize = 11
-	restoreButton.Visible = false
-	restoreButton.Parent = dockGui
-	local restoreStroke = Instance.new("UIStroke")
-	restoreStroke.Color = Color3.fromRGB(145, 153, 163)
-	restoreStroke.Transparency = 0.35
-	restoreStroke.Parent = restoreButton
-
-	local expandedSize = mainFrame and mainFrame.Size or UDim2.fromOffset(520, 390)
-	local minimized = false
-	local function makeWindowButton(name, text, xOffset, color)
-		local button = Instance.new("TextButton")
-		button.Name = name
-		button.Size = UDim2.fromOffset(27, 24)
-		button.Position = UDim2.new(1, xOffset, 0, 7)
-		button.BackgroundColor3 = color
-		button.BackgroundTransparency = 0.18
-		button.BorderSizePixel = 0
-		button.Font = Enum.Font.GothamBold
-		button.Text = text
-		button.TextColor3 = Color3.fromRGB(245, 247, 250)
-		button.TextSize = 15
-		button.ZIndex = 50
-		button.Parent = mainFrame
-		return button
-	end
-	if mainFrame then
-		mainFrame.ClipsDescendants = true
-		local minimizeButton = makeWindowButton("YDC_Minimize", "−", -62, Color3.fromRGB(55, 61, 69))
-		local closeButton = makeWindowButton("YDC_Close", "×", -32, Color3.fromRGB(93, 52, 55))
-		minimizeButton.MouseButton1Click:Connect(function()
-			minimized = not minimized
-			mainFrame.Size = minimized and UDim2.new(expandedSize.X.Scale, expandedSize.X.Offset, 0, 43) or expandedSize
-			minimizeButton.Text = minimized and "□" or "−"
-		end)
-		closeButton.MouseButton1Click:Connect(function()
-			mainFrame.Visible = false
-			restoreButton.Visible = true
-			closeShortcutPicker()
-		end)
-	end
-	restoreButton.MouseButton1Click:Connect(function()
-		if mainFrame then
-			mainFrame.Visible = true
-			if minimized then
-				mainFrame.Size = expandedSize
-				minimized = false
-			end
-		end
-		restoreButton.Visible = false
-	end)
 
 	task.spawn(function()
 		while dockGui.Parent do
