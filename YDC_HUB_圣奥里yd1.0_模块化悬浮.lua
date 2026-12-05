@@ -160,6 +160,7 @@ end
 local mainWindow
 local isWindowOpen = false
 local State = {
+	instantInteract = false,
 	stamina = false,
 	food = false,
 	combatBlock = false,
@@ -2245,90 +2246,311 @@ end)
 
 	local shortcutPanel = Instance.new("Frame")
 	shortcutPanel.Name = "RightShortcuts"
-	shortcutPanel.Size = UDim2.fromOffset(88, 0)
+	shortcutPanel.Size = UDim2.fromOffset(126, 0)
 	shortcutPanel.AutomaticSize = Enum.AutomaticSize.Y
-	shortcutPanel.Position = UDim2.new(1, -12, 0, 115)
+	shortcutPanel.Position = UDim2.new(1, -14, 0, 115)
 	shortcutPanel.AnchorPoint = Vector2.new(1, 0)
-	shortcutPanel.BackgroundColor3 = Color3.fromRGB(13, 15, 18)
-	shortcutPanel.BackgroundTransparency = 0.1
+	shortcutPanel.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+	shortcutPanel.BackgroundTransparency = 0.34
 	shortcutPanel.BorderSizePixel = 0
+	shortcutPanel.Active = true
 	shortcutPanel.Parent = dockGui
 
 	local shortcutStroke = Instance.new("UIStroke")
-	shortcutStroke.Color = Color3.fromRGB(105, 114, 124)
-	shortcutStroke.Transparency = 0.2
+	shortcutStroke.Color = Color3.fromRGB(145, 153, 163)
+	shortcutStroke.Transparency = 0.38
 	shortcutStroke.Thickness = 1
 	shortcutStroke.Parent = shortcutPanel
 
 	local shortcutPadding = Instance.new("UIPadding")
-	shortcutPadding.PaddingTop = UDim.new(0, 7)
+	shortcutPadding.PaddingTop = UDim.new(0, 6)
 	shortcutPadding.PaddingBottom = UDim.new(0, 7)
 	shortcutPadding.PaddingLeft = UDim.new(0, 6)
 	shortcutPadding.PaddingRight = UDim.new(0, 6)
 	shortcutPadding.Parent = shortcutPanel
 
 	local shortcutLayout = Instance.new("UIListLayout")
-	shortcutLayout.Padding = UDim.new(0, 6)
+	shortcutLayout.Padding = UDim.new(0, 5)
 	shortcutLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	shortcutLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	shortcutLayout.Parent = shortcutPanel
 
-	local shortcutButtons = {}
-	local function addShortcut(label, callback, activeCheck)
+	local shortcutHeader = Instance.new("Frame")
+	shortcutHeader.Name = "DragHeader"
+	shortcutHeader.Size = UDim2.new(1, 0, 0, 28)
+	shortcutHeader.BackgroundTransparency = 1
+	shortcutHeader.LayoutOrder = 0
+	shortcutHeader.Parent = shortcutPanel
+
+	local shortcutTitle = Instance.new("TextLabel")
+	shortcutTitle.Size = UDim2.new(1, -88, 1, 0)
+	shortcutTitle.BackgroundTransparency = 1
+	shortcutTitle.Font = Enum.Font.GothamSemibold
+	shortcutTitle.Text = "快捷方式"
+	shortcutTitle.TextColor3 = Color3.fromRGB(238, 241, 245)
+	shortcutTitle.TextSize = 11
+	shortcutTitle.TextXAlignment = Enum.TextXAlignment.Left
+	shortcutTitle.Parent = shortcutHeader
+
+	local function makeHeaderButton(name, text, xOffset, width)
 		local button = Instance.new("TextButton")
-		button.Name = "Shortcut_" .. label
-		button.Size = UDim2.new(1, 0, 0, 34)
-		button.BackgroundColor3 = Color3.fromRGB(31, 35, 41)
-		button.BackgroundTransparency = 0.05
+		button.Name = name
+		button.Size = UDim2.fromOffset(width, 23)
+		button.Position = UDim2.new(1, xOffset, 0, 2)
+		button.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
+		button.BackgroundTransparency = 0.28
 		button.BorderSizePixel = 0
-		button.AutoButtonColor = true
 		button.Font = Enum.Font.GothamMedium
-		button.Text = label
-		button.TextColor3 = Color3.fromRGB(230, 233, 238)
-		button.TextSize = 11
-		button.Parent = shortcutPanel
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Color3.fromRGB(105, 114, 124)
-		stroke.Transparency = 0.55
-		stroke.Thickness = 0.7
-		stroke.Parent = button
-		local function refresh()
-			local enabled = activeCheck and activeCheck() or false
-			button.BackgroundColor3 = enabled and Color3.fromRGB(74, 83, 96) or Color3.fromRGB(31, 35, 41)
-			button.TextColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 220, 226)
-		end
-		button.MouseButton1Click:Connect(function()
-			callback()
-			refresh()
-		end)
-		table.insert(shortcutButtons, refresh)
-		refresh()
+		button.Text = text
+		button.TextColor3 = Color3.fromRGB(235, 238, 242)
+		button.TextSize = 10
+		button.Parent = shortcutHeader
 		return button
 	end
 
-	addShortcut("隐身", function()
-		setGhostMode(not State.ghost)
-	end, function()
-		return State.ghost
-	end)
-	addShortcut("飞天", function()
-		if PlayerConfig.flyEnabled then
-			stopPlayerFly()
-		else
-			startPlayerFly()
+	local editButton = makeHeaderButton("EditShortcuts", "编辑", -82, 38)
+	local lockButton = makeHeaderButton("LockShortcuts", "锁定", -40, 38)
+	local shortcutButtons = {}
+	local shortcutSlots = {"隐身", "飞天", "自动捡钱", "秒互动"}
+	local shortcutLocked = false
+	local shortcutEditing = false
+	local editingSlot = nil
+	local shortcutPopup = Instance.new("Frame")
+	shortcutPopup.Name = "ShortcutPicker"
+	shortcutPopup.Size = UDim2.fromOffset(148, 0)
+	shortcutPopup.AutomaticSize = Enum.AutomaticSize.Y
+	shortcutPopup.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+	shortcutPopup.BackgroundTransparency = 0.2
+	shortcutPopup.BorderSizePixel = 0
+	shortcutPopup.Visible = false
+	shortcutPopup.ZIndex = 20
+	shortcutPopup.Parent = dockGui
+	local popupStroke = Instance.new("UIStroke")
+	popupStroke.Color = Color3.fromRGB(145, 153, 163)
+	popupStroke.Transparency = 0.35
+	popupStroke.Parent = shortcutPopup
+	local popupPadding = Instance.new("UIPadding")
+	popupPadding.PaddingTop = UDim.new(0, 5)
+	popupPadding.PaddingBottom = UDim.new(0, 5)
+	popupPadding.PaddingLeft = UDim.new(0, 5)
+	popupPadding.PaddingRight = UDim.new(0, 5)
+	popupPadding.Parent = shortcutPopup
+	local popupLayout = Instance.new("UIListLayout")
+	popupLayout.Padding = UDim.new(0, 3)
+	popupLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	popupLayout.Parent = shortcutPopup
+
+	local function closeShortcutPicker()
+		shortcutPopup.Visible = false
+		editingSlot = nil
+	end
+
+	local shortcutActions = {
+		["隐身"] = {run = function() setGhostMode(not State.ghost) end, active = function() return State.ghost end},
+		["飞天"] = {run = function() if PlayerConfig.flyEnabled then stopPlayerFly() else startPlayerFly() end end, active = function() return PlayerConfig.flyEnabled end},
+		["自动捡钱"] = {run = function() State.autoMoney = not State.autoMoney end, active = function() return State.autoMoney end},
+		["秒互动"] = {run = function() State.instantInteract = not State.instantInteract end, active = function() return State.instantInteract end},
+		["无限体力"] = {run = function() State.stamina = not State.stamina end, active = function() return State.stamina end},
+		["无限饥饿"] = {run = function() State.food = not State.food end, active = function() return State.food end},
+		["战斗拦截"] = {run = function() setCombatBlock(not State.combatBlock) end, active = function() return State.combatBlock end},
+		["防布娃娃"] = {run = function() State.noRagdoll = not State.noRagdoll end, active = function() return State.noRagdoll end},
+		["防摔伤"] = {run = function() State.noFallDamage = not State.noFallDamage end, active = function() return State.noFallDamage end},
+		["防越狱拉回"] = {run = function() setAntiPrisonPull(not State.antiPrisonPull) end, active = function() return State.antiPrisonPull end},
+		["无限子弹"] = {run = function() State.infiniteAmmo = not State.infiniteAmmo end, active = function() return State.infiniteAmmo end},
+		["快速射击"] = {run = function() State.rapidFire = not State.rapidFire; if State.rapidFire then ModifyWeaponStats() end end, active = function() return State.rapidFire end},
+		["自动接任务"] = {run = function() State.autoMission = not State.autoMission end, active = function() return State.autoMission end},
+		["狂暴bot"] = {run = function() CombatConfig.auraEnabled = not CombatConfig.auraEnabled end, active = function() return CombatConfig.auraEnabled end},
+		["自动铐"] = {run = function() State.autoCuff = not State.autoCuff; if State.autoCuff then startAutoCuff() end end, active = function() return State.autoCuff end},
+		["玩家透视"] = {run = function() ESP.enabled = not ESP.enabled; if ESP.enabled then refreshESP() else for p in pairs(ESP.trackers) do removeESP(p) end end end, active = function() return ESP.enabled end},
+	}
+
+	local function refreshShortcuts()
+		for i, button in ipairs(shortcutButtons) do
+			local actionName = shortcutSlots[i]
+			local action = shortcutActions[actionName]
+			if action then
+				local enabled = false
+				pcall(function() enabled = action.active() end)
+				button.Text = actionName .. (enabled and "  ·  开" or "  ·  关")
+				button.BackgroundColor3 = enabled and Color3.fromRGB(66, 77, 88) or Color3.fromRGB(38, 43, 50)
+			else
+				button.Text = actionName or "未设置"
+			end
 		end
-	end, function()
-		return PlayerConfig.flyEnabled
+	end
+
+	local function openShortcutPicker(slotIndex)
+		editingSlot = slotIndex
+		local pos = shortcutPanel.AbsolutePosition
+		local viewport = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+		shortcutPopup.Position = UDim2.fromOffset(math.max(8, math.min(pos.X - 154, viewport.X - 156)), math.max(8, math.min(pos.Y + 30, viewport.Y - 260)))
+		shortcutPopup.Visible = true
+	end
+
+	local actionNames = {"隐身", "飞天", "自动捡钱", "秒互动", "无限体力", "无限饥饿", "战斗拦截", "防布娃娃", "防摔伤", "防越狱拉回", "无限子弹", "快速射击", "自动接任务", "狂暴bot", "自动铐", "玩家透视"}
+	for index, actionName in ipairs(actionNames) do
+		local option = Instance.new("TextButton")
+		option.Name = "Action_" .. tostring(index)
+		option.Size = UDim2.new(1, 0, 0, 27)
+		option.BackgroundColor3 = Color3.fromRGB(37, 42, 49)
+		option.BackgroundTransparency = 0.16
+		option.BorderSizePixel = 0
+		option.Font = Enum.Font.GothamMedium
+		option.Text = actionName
+		option.TextColor3 = Color3.fromRGB(230, 234, 239)
+		option.TextSize = 11
+		option.LayoutOrder = index
+		option.ZIndex = 21
+		option.Parent = shortcutPopup
+		option.MouseButton1Click:Connect(function()
+			if editingSlot then
+				shortcutSlots[editingSlot] = actionName
+				closeShortcutPicker()
+				refreshShortcuts()
+			end
+		end)
+	end
+
+	for index = 1, 4 do
+		local button = Instance.new("TextButton")
+		button.Name = "ShortcutSlot_" .. tostring(index)
+		button.Size = UDim2.new(1, 0, 0, 31)
+		button.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
+		button.BackgroundTransparency = 0.22
+		button.BorderSizePixel = 0
+		button.AutoButtonColor = true
+		button.Font = Enum.Font.GothamMedium
+		button.TextColor3 = Color3.fromRGB(230, 234, 239)
+		button.TextSize = 10
+		button.LayoutOrder = index
+		button.Parent = shortcutPanel
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Color3.fromRGB(130, 139, 149)
+		stroke.Transparency = 0.62
+		stroke.Thickness = 0.7
+		stroke.Parent = button
+		shortcutButtons[index] = button
+		button.MouseButton1Click:Connect(function()
+			if shortcutEditing then
+				openShortcutPicker(index)
+			else
+				local action = shortcutActions[shortcutSlots[index]]
+				if action then
+					pcall(action.run)
+					refreshShortcuts()
+				end
+			end
+		end)
+	end
+	refreshShortcuts()
+
+	editButton.MouseButton1Click:Connect(function()
+		shortcutEditing = not shortcutEditing
+		editButton.Text = shortcutEditing and "完成" or "编辑"
+		if not shortcutEditing then closeShortcutPicker() end
 	end)
-	addShortcut("自动捡钱", function()
-		State.autoMoney = not State.autoMoney
-	end, function()
-		return State.autoMoney
+	lockButton.MouseButton1Click:Connect(function()
+		shortcutLocked = not shortcutLocked
+		lockButton.Text = shortcutLocked and "已锁" or "锁定"
 	end)
-	addShortcut("秒互动", function()
-		State.instantInteract = not State.instantInteract
-	end, function()
-		return State.instantInteract
+
+	local dragging = false
+	local dragInput = nil
+	local dragStart = nil
+	local panelStart = nil
+	shortcutTitle.InputBegan:Connect(function(input)
+		if shortcutLocked then return end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragInput = input
+			dragStart = input.Position
+			panelStart = shortcutPanel.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if not dragging or shortcutLocked then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			local delta = input.Position - dragStart
+			shortcutPanel.Position = UDim2.new(panelStart.X.Scale, panelStart.X.Offset + delta.X, panelStart.Y.Scale, panelStart.Y.Offset + delta.Y)
+			if shortcutPopup.Visible then
+				openShortcutPicker(editingSlot or 1)
+			end
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input == dragInput or input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+			dragInput = nil
+		end
+	end)
+
+	local restoreButton = Instance.new("TextButton")
+	restoreButton.Name = "RestoreMainWindow"
+	restoreButton.Size = UDim2.fromOffset(108, 30)
+	restoreButton.Position = UDim2.new(0.5, -54, 0, 12)
+	restoreButton.BackgroundColor3 = Color3.fromRGB(15, 17, 20)
+	restoreButton.BackgroundTransparency = 0.22
+	restoreButton.BorderSizePixel = 0
+	restoreButton.Font = Enum.Font.GothamSemibold
+	restoreButton.Text = "打开 YDC HUB"
+	restoreButton.TextColor3 = Color3.fromRGB(240, 242, 245)
+	restoreButton.TextSize = 11
+	restoreButton.Visible = false
+	restoreButton.Parent = dockGui
+	local restoreStroke = Instance.new("UIStroke")
+	restoreStroke.Color = Color3.fromRGB(145, 153, 163)
+	restoreStroke.Transparency = 0.35
+	restoreStroke.Parent = restoreButton
+
+	local expandedSize = mainFrame and mainFrame.Size or UDim2.fromOffset(520, 390)
+	local minimized = false
+	local function makeWindowButton(name, text, xOffset, color)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Size = UDim2.fromOffset(27, 24)
+		button.Position = UDim2.new(1, xOffset, 0, 7)
+		button.BackgroundColor3 = color
+		button.BackgroundTransparency = 0.18
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamBold
+		button.Text = text
+		button.TextColor3 = Color3.fromRGB(245, 247, 250)
+		button.TextSize = 15
+		button.ZIndex = 50
+		button.Parent = mainFrame
+		return button
+	end
+	if mainFrame then
+		mainFrame.ClipsDescendants = true
+		local minimizeButton = makeWindowButton("YDC_Minimize", "−", -62, Color3.fromRGB(55, 61, 69))
+		local closeButton = makeWindowButton("YDC_Close", "×", -32, Color3.fromRGB(93, 52, 55))
+		minimizeButton.MouseButton1Click:Connect(function()
+			minimized = not minimized
+			mainFrame.Size = minimized and UDim2.new(expandedSize.X.Scale, expandedSize.X.Offset, 0, 43) or expandedSize
+			minimizeButton.Text = minimized and "□" or "−"
+		end)
+		closeButton.MouseButton1Click:Connect(function()
+			mainFrame.Visible = false
+			restoreButton.Visible = true
+			closeShortcutPicker()
+		end)
+	end
+	restoreButton.MouseButton1Click:Connect(function()
+		if mainFrame then
+			mainFrame.Visible = true
+			if minimized then
+				mainFrame.Size = expandedSize
+				minimized = false
+			end
+		end
+		restoreButton.Visible = false
+	end)
+
+	task.spawn(function()
+		while dockGui.Parent do
+			refreshShortcuts()
+			task.wait(0.2)
+		end
 	end)
 
 	local Section = {}
