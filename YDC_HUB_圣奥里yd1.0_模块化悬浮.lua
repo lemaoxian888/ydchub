@@ -2224,7 +2224,7 @@ pcall(function()
     brighten.Size = UDim2.fromScale(1, 1)
     brighten.Position = UDim2.fromScale(0, 0)
     brighten.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    brighten.BackgroundTransparency = 0.72
+    brighten.BackgroundTransparency = 0.58
     brighten.BorderSizePixel = 0
     brighten.ZIndex = 1
     brighten.Parent = bg
@@ -2555,47 +2555,9 @@ end)
 	end)
 
 	local Section = {}
-	local sectionGroups = {
-		["核心功能"] = "角色与生存",
-		["角色设置"] = "角色与生存",
-		["任务收益"] = "任务与收益",
-		["战斗辅助"] = "战斗系统",
-		["精准瞄准"] = "战斗系统",
-		["狂暴设置"] = "战斗系统",
-		["范围调整"] = "战斗系统",
-		["警务工具"] = "警务与信息",
-		["透视信息"] = "警务与信息",
-	}
-	local sectionContainers = {}
 	function Section:Tab(tabConfig)
-		local title = tabConfig.Title or "功能"
-		local groupName = sectionGroups[title] or "其他功能"
-		if sectionContainers[groupName] == nil then
-			local ok, group = pcall(function()
-				return mainWindow:Section({
-					Title = groupName,
-					Opened = true,
-				})
-			end)
-			if ok and group and type(group.Tab) == "function" then
-				sectionContainers[groupName] = group
-			else
-				sectionContainers[groupName] = false
-			end
-		end
-		if sectionContainers[groupName] then
-			local ok, tab = pcall(function()
-				return sectionContainers[groupName]:Tab({
-					Title = title,
-					Locked = false,
-				})
-			end)
-			if ok and tab then
-				return tab
-			end
-		end
 		return mainWindow:Tab({
-			Title = title,
+			Title = tabConfig.Title or "功能",
 			Locked = false,
 		})
 	end
