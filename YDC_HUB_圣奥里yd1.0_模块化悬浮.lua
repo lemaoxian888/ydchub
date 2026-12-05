@@ -508,6 +508,26 @@ local function firePrompt(prompt)
 		end
 	end)
 end
+
+task.spawn(function()
+	while true do
+		if State.instantInteract then
+			local _, _, root = GetCharacter(LocalPlayer)
+			if root then
+				for _, prompt in ipairs(Workspace:GetDescendants()) do
+					if prompt:IsA("ProximityPrompt") and prompt.Enabled then
+						local pos = getPromptPosition(prompt)
+						if pos and (root.Position - pos).Magnitude <= math.max(prompt.MaxActivationDistance, 8) then
+							firePrompt(prompt)
+						end
+					end
+				end
+			end
+		end
+		task.wait(0.08)
+	end
+end)
+
 local function teleportTo(pos)
 	local character, _, root = GetCharacter(LocalPlayer)
 	if not character or not root or not pos then
@@ -2135,7 +2155,7 @@ local function createMainWindow()
 		Title = "YDC HUB/圣奥里",
 		Author = "YDC Team",
 		Folder = "PYHub",
-		Size = UDim2.fromOffset(360, 250),
+		Size = UDim2.fromOffset(520, 390),
 		Transparent = true,
 		Theme = "Dark",
 		User = {
@@ -2144,7 +2164,7 @@ local function createMainWindow()
 			end,
 			Anonymous = false
 		},
-		SideBarWidth = 105,
+		SideBarWidth = 132,
 		ScrollBarEnabled = true,
 		Background = nil,
 		BackgroundImageTransparency = 0.25,
@@ -2215,162 +2235,106 @@ end)
 			end
 		end
 	end
-	if mainWindow.UIElements and mainWindow.UIElements.Main then
-		mainWindow.UIElements.Main.Position = UDim2.new(0, 94, 0, 10)
-	end
-	local Home = mainWindow:Tab({
-		Title = "主页",
-		Locked = false
-	})
-	Home:Paragraph({
-		Title = "YDC HUB",
-		Desc = "San Aurie",
-	})
-	Home:Paragraph({
-		Title = "角色设置",
-		Desc = "当前服务器ID: " .. game.PlaceId,
-	})
 	local moduleWindows = {}
-	local moduleIndex = 0
 	local dockGui = Instance.new("ScreenGui")
-	dockGui.Name = "YDC_ModularDock"
+	dockGui.Name = "YDC_RightShortcuts"
 	dockGui.ResetOnSpawn = false
-	dockGui.DisplayOrder = 1000
+	dockGui.DisplayOrder = 1001
 	dockGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	dockGui.Parent = UI_PARENT or resolveGuiParent()
 
-	local dock = Instance.new("Frame")
-	dock.Name = "Dock"
-	dock.Size = UDim2.new(0, 76, 0, 0)
-	dock.AutomaticSize = Enum.AutomaticSize.Y
-	dock.Position = UDim2.new(0, 10, 0, 10)
-	dock.AnchorPoint = Vector2.new(0, 0)
-	dock.BackgroundColor3 = Color3.fromRGB(13, 15, 18)
-	dock.BackgroundTransparency = 0.12
-	dock.BorderSizePixel = 0
-	dock.Active = true
-	dock.Draggable = true
-	dock.Parent = dockGui
+	local shortcutPanel = Instance.new("Frame")
+	shortcutPanel.Name = "RightShortcuts"
+	shortcutPanel.Size = UDim2.fromOffset(88, 0)
+	shortcutPanel.AutomaticSize = Enum.AutomaticSize.Y
+	shortcutPanel.Position = UDim2.new(1, -12, 0, 115)
+	shortcutPanel.AnchorPoint = Vector2.new(1, 0)
+	shortcutPanel.BackgroundColor3 = Color3.fromRGB(13, 15, 18)
+	shortcutPanel.BackgroundTransparency = 0.1
+	shortcutPanel.BorderSizePixel = 0
+	shortcutPanel.Parent = dockGui
 
-	local dockStroke = Instance.new("UIStroke")
-	dockStroke.Color = Color3.fromRGB(92, 101, 111)
-	dockStroke.Transparency = 0.25
-	dockStroke.Thickness = 1
-	dockStroke.Parent = dock
+	local shortcutStroke = Instance.new("UIStroke")
+	shortcutStroke.Color = Color3.fromRGB(105, 114, 124)
+	shortcutStroke.Transparency = 0.2
+	shortcutStroke.Thickness = 1
+	shortcutStroke.Parent = shortcutPanel
 
-	local dockPadding = Instance.new("UIPadding")
-	dockPadding.PaddingTop = UDim.new(0, 7)
-	dockPadding.PaddingBottom = UDim.new(0, 7)
-	dockPadding.PaddingLeft = UDim.new(0, 5)
-	dockPadding.PaddingRight = UDim.new(0, 5)
-	dockPadding.Parent = dock
+	local shortcutPadding = Instance.new("UIPadding")
+	shortcutPadding.PaddingTop = UDim.new(0, 7)
+	shortcutPadding.PaddingBottom = UDim.new(0, 7)
+	shortcutPadding.PaddingLeft = UDim.new(0, 6)
+	shortcutPadding.PaddingRight = UDim.new(0, 6)
+	shortcutPadding.Parent = shortcutPanel
 
-	local dockLayout = Instance.new("UIListLayout")
-	dockLayout.Padding = UDim.new(0, 5)
-	dockLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	dockLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	dockLayout.Parent = dock
+	local shortcutLayout = Instance.new("UIListLayout")
+	shortcutLayout.Padding = UDim.new(0, 6)
+	shortcutLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	shortcutLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	shortcutLayout.Parent = shortcutPanel
 
-	local function addDockButton(label, targetWindow)
+	local shortcutButtons = {}
+	local function addShortcut(label, callback, activeCheck)
 		local button = Instance.new("TextButton")
-		button.Name = "Dock_" .. label
-		button.Size = UDim2.new(1, 0, 0, 30)
-		button.BackgroundColor3 = Color3.fromRGB(29, 33, 38)
-		button.BackgroundTransparency = 0.12
+		button.Name = "Shortcut_" .. label
+		button.Size = UDim2.new(1, 0, 0, 34)
+		button.BackgroundColor3 = Color3.fromRGB(31, 35, 41)
+		button.BackgroundTransparency = 0.05
 		button.BorderSizePixel = 0
-		button.AutoButtonColor = false
+		button.AutoButtonColor = true
 		button.Font = Enum.Font.GothamMedium
 		button.Text = label
-		button.TextColor3 = Color3.fromRGB(225, 229, 234)
+		button.TextColor3 = Color3.fromRGB(230, 233, 238)
 		button.TextSize = 11
-		button.TextTruncate = Enum.TextTruncate.AtEnd
-		button.Parent = dock
-
+		button.Parent = shortcutPanel
 		local stroke = Instance.new("UIStroke")
 		stroke.Color = Color3.fromRGB(105, 114, 124)
 		stroke.Transparency = 0.55
 		stroke.Thickness = 0.7
 		stroke.Parent = button
-
-		button.MouseEnter:Connect(function()
-			button.BackgroundTransparency = 0
-			button.BackgroundColor3 = Color3.fromRGB(48, 55, 63)
-		end)
-		button.MouseLeave:Connect(function()
-			button.BackgroundTransparency = 0.12
-			button.BackgroundColor3 = Color3.fromRGB(29, 33, 38)
-		end)
+		local function refresh()
+			local enabled = activeCheck and activeCheck() or false
+			button.BackgroundColor3 = enabled and Color3.fromRGB(74, 83, 96) or Color3.fromRGB(31, 35, 41)
+			button.TextColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 220, 226)
+		end
 		button.MouseButton1Click:Connect(function()
-			if targetWindow then
-				targetWindow:Toggle()
-			end
+			callback()
+			refresh()
 		end)
+		table.insert(shortcutButtons, refresh)
+		refresh()
 		return button
 	end
 
-	addDockButton("主页", mainWindow)
-
-	local dockLabels = {
-		["核心功能"] = "核心",
-		["角色设置"] = "角色",
-		["任务收益"] = "收益",
-		["战斗辅助"] = "战斗",
-		["精准瞄准"] = "瞄准",
-		["狂暴设置"] = "狂暴",
-		["范围调整"] = "范围",
-		["警务工具"] = "警务",
-		["透视信息"] = "透视",
-	}
+	addShortcut("隐身", function()
+		setGhostMode(not State.ghost)
+	end, function()
+		return State.ghost
+	end)
+	addShortcut("飞天", function()
+		if PlayerConfig.flyEnabled then
+			stopPlayerFly()
+		else
+			startPlayerFly()
+		end
+	end, function()
+		return PlayerConfig.flyEnabled
+	end)
+	addShortcut("自动捡钱", function()
+		State.autoMoney = not State.autoMoney
+	end, function()
+		return State.autoMoney
+	end)
+	addShortcut("秒互动", function()
+		State.instantInteract = not State.instantInteract
+	end, function()
+		return State.instantInteract
+	end)
 
 	local Section = {}
 	function Section:Tab(tabConfig)
 		local title = tabConfig.Title or "功能"
-		moduleIndex = moduleIndex + 1
-		local moduleWindow = WindUI:CreateWindow({
-			Title = "YDC HUB / " .. title,
-			Author = "YDC Team",
-			Folder = "PYHub",
-			Size = UDim2.fromOffset(430, 390),
-			Transparent = true,
-			Theme = "Dark",
-			User = {
-				Enabled = false,
-				Callback = function() end,
-				Anonymous = false
-			},
-			SideBarWidth = 105,
-			ScrollBarEnabled = true,
-			Background = nil,
-			BackgroundImageTransparency = 1,
-		})
-
-		moduleWindow:EditOpenButton({
-			Title = title,
-			Enabled = false,
-			CornerRadius = UDim.new(0, 2),
-			StrokeThickness = 1,
-			Color = ColorSequence.new(Color3.fromRGB(125, 135, 145)),
-			Draggable = false,
-		})
-
-		local moduleFrame = moduleWindow.UIElements and moduleWindow.UIElements.Main
-		if moduleFrame then
-			moduleFrame.Position = UDim2.new(
-				0, 94 + ((moduleIndex - 1) % 3) * 30,
-				0, 10 + math.floor((moduleIndex - 1) / 3) * 26
-			)
-		end
-
-		moduleWindows[title] = moduleWindow
-		addDockButton(dockLabels[title] or title, moduleWindow)
-
-		task.delay(0.12, function()
-			pcall(function()
-				moduleWindow:Close()
-			end)
-		end)
-
-		return moduleWindow:Tab({
+		return mainWindow:Tab({
 			Title = title,
 			Locked = false,
 		})
@@ -2470,6 +2434,13 @@ end)
 	})
 	local PlayerTab = Section:Tab({
 		Title = "角色设置",
+	})
+	PlayerTab:Toggle({
+		Title = "秒互动",
+		Default = false,
+		Callback = function(v)
+			State.instantInteract = v
+		end
 	})
 	PlayerTab:Toggle({
 		Title = "开启/关闭跳跃",
