@@ -219,6 +219,7 @@ local function getCategoryTab(category, groupName)
     uiTabs[key] = tab
     return tab
 end
+local makeGroupbox
 function Library:CreateWindow(config)
     mainWindow = WindUI:CreateWindow({
         Title = "YDC HUB/墨水游戏",
@@ -283,7 +284,14 @@ function Library:CreateWindow(config)
     end
     return {
         AddTab = function(_, title)
-            return {_category = title}
+            local proxy = {_category = title}
+            function proxy:AddLeftGroupbox(name)
+                return makeGroupbox(self._category, name)
+            end
+            function proxy:AddRightGroupbox(name)
+                return makeGroupbox(self._category, name)
+            end
+            return proxy
         end
     }
 end
@@ -309,7 +317,7 @@ function Library:Unload()
     shared.YDC_InkGame_Library = nil
     getgenv().YDC_InkGame_loaded = false
 end
-local function makeGroupbox(category, groupName)
+makeGroupbox = function(category, groupName)
     local tab = getCategoryTab(category, groupName)
     local group = {}
     function group:AddToggle(key, config)
