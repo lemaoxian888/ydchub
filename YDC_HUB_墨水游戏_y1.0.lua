@@ -2919,11 +2919,11 @@ MenuGroup:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", { Default = "RightSh
 MenuGroup:AddLabel("YDC HUB · y1.0")
 MenuGroup:AddButton("Unload", function() Library:Unload() end)
 
-CreditsGroup:AddLabel("YDC HUB - Python / Dex")
-CreditsGroup:AddLabel("YDC HUB SCRIPTER - Feature All")
+CreditsGroup:AddLabel("YDC HUB")
+CreditsGroup:AddLabel("墨水游戏脚本")
 CreditsGroup:AddLabel("YDC HUB UI - WindUI")
-CreditsGroup:AddLabel("YDC HUB - Disable Anti-Cheat All")
-CreditsGroup:AddLabel("YDC HUB - Infinite Yield / Dex / Remote Spy")
+CreditsGroup:AddLabel("版本：y1.0")
+CreditsGroup:AddLabel("界面：WindUI")
 CreditsGroup:AddLabel("Please notify me if you want to buy \n Premium (@dyumraisgoodguy#6969 on discord)")
 
 Library.ToggleKeybind = Options.MenuKeybind
