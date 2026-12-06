@@ -76,9 +76,22 @@ if player.Character then
 end
 player.CharacterAdded:Connect(applyEffects)
 
-local windSource = game:HttpGet("https://raw.githubusercontent.com/LumiereSeren/UI/refs/heads/main/cyyWind.lua")
-local WindUI = loadstring(windSource)()
-if not WindUI then
+local WINDUI_URL = "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua"
+local windOk, windSource = pcall(function()
+    return game:HttpGet(WINDUI_URL)
+end)
+if not windOk or type(windSource) ~= "string" or #windSource == 0 then
+    warn("[YDC HUB] WindUI 下载失败: " .. tostring(windSource))
+    return
+end
+local compileOk, windChunk = pcall(loadstring, windSource)
+if not compileOk or type(windChunk) ~= "function" then
+    warn("[YDC HUB] WindUI 编译失败: " .. tostring(windChunk))
+    return
+end
+local initOk, WindUI = pcall(windChunk)
+if not initOk or type(WindUI) ~= "table" then
+    warn("[YDC HUB] WindUI 初始化失败: " .. tostring(WindUI))
     return
 end
 local mainWindow
@@ -95,6 +108,19 @@ local Library = {
     KeybindFrame = Instance.new("Frame"),
 }
 Library.KeybindFrame.Visible = false
+function Library:Notify(message, duration)
+    local text = tostring(message or "")
+    local ok, err = pcall(function()
+        WindUI:Notify({
+            Title = "YDC HUB",
+            Content = text,
+            Duration = tonumber(duration) or 5
+        })
+    end)
+    if not ok then
+        warn("[YDC HUB 通知] " .. text .. " | " .. tostring(err))
+    end
+end
 shared.YDC_InkGame_Library = Library
 local function addSignal(signal)
     if signal then
@@ -354,7 +380,7 @@ makeGroupbox = function(category, groupName)
             Values = config.Values or {},
             Value = value,
             Multi = config.Multi == true,
-            AllowNone = config.AllowNone == true,
+            AllowNone = config.AllowNone == true or config.AllowNull == true,
             Callback = function(nextValue)
                 if Options[key] then Options[key]:SetValue(nextValue) end
             end,
@@ -959,7 +985,7 @@ function Script.Functions.GuardESP(character)
     if character and character:FindFirstChild("HumanoidRootPart") then
         local esp = Script.Functions.ESP({
             Object = character,
-            Text = "Guard",
+            Text = "员工",
             Color = Options.GuardEspColor.Value,
             Offset = Vector3.new(0, 3, 0),
             Type = "Guard"
@@ -1752,7 +1778,7 @@ local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("透视设置") do
     })
 
     ESPSettingsGroupBox:AddSlider("ESPTextSize", {
-        Text = "Text Size",
+        Text = "文字大小",
         Default = 22,
         Min = 16,
         Max = 26,
@@ -1850,7 +1876,7 @@ local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
     end)
 
     FunGroupBox:AddToggle("KillauraInkGame", {
-        Text = "Killaura",
+        Text = "狂暴光环",
         Default = false
     })
 
@@ -2230,12 +2256,12 @@ function Script.Functions.PlayEmote(emoteId, emoteObject)
 
     local character = lplr and lplr.Character
     if not character then
-        Script.Functions.Alert("[Emote] No character found!", 3)
+        Script.Functions.Alert("[动作] 未找到角色！", 3)
         return
     end
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     if not humanoid then
-        Script.Functions.Alert("[Emote] No humanoid found!", 3)
+        Script.Functions.Alert("[动作] 未找到人形组件！", 3)
         return
     end
 
@@ -2249,7 +2275,7 @@ function Script.Functions.PlayEmote(emoteId, emoteObject)
         animId = emoteObject.AnimationId
     end
     if not animId or animId == "" then
-        Script.Functions.Alert("[Emote] Invalid AnimationId!", 3)
+        Script.Functions.Alert("[动作] 动画 ID 无效！", 3)
         return
     end
     local anim = Instance.new("Animation")
@@ -2262,7 +2288,7 @@ function Script.Functions.PlayEmote(emoteId, emoteObject)
         Script.Temp.EmoteTrack = track
     end)
     if not success or not track then
-        Script.Functions.Alert("[Emote] Failed to play emote!", 3)
+        Script.Functions.Alert("[动作] 动作播放失败！", 3)
         return
     end
 end
@@ -2281,7 +2307,7 @@ local MiscGroup = Tabs.Main:AddRightGroupbox("其他 / 复制") do
                 Script.Functions.PlayEmote(emoteId.anim, emoteId.object)
             else
                 Script.Functions.Alert("错误！选择的动作无效")
-                Options.EmoteList:SetValue(nil)
+                Options.EmotesList:SetValue(nil)
                 Script.Functions.RefreshEmoteList()
             end
         else
@@ -2327,7 +2353,7 @@ local MiscGroup = Tabs.Main:AddRightGroupbox("其他 / 复制") do
     MiscGroup:AddButton("修复玩家可见性", Script.Functions.CheckPlayersVisibility)
 end
 
-Toggles.AntiRagdoll:OnChanged(function()
+Toggles.AntiRagdoll:OnChanged(function(call)
     if call then
         Script.Functions.Alert("防布娃娃 + 防眩晕已开启", 3)
         Script.Functions.BypassRagdoll()
@@ -2645,7 +2671,7 @@ local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
                 end)
                 if success and rank and rank >= STAFF_MIN_RANK then
                     local roleName = staffRoles[rank] or ("rank " .. tostring(rank))
-                    Script.Functions.Alert("[Anti-Admin] Staff detected: " .. player.Name .. " (" .. roleName .. ")", 10)
+                    Script.Functions.Alert("检测到管理员：" .. player.Name .. "（" .. roleName .. "）", 10)
                     Script.Temp.DetectedStaff[player.UserId] = {Name = player.Name, Role = roleName}
                     return true
                 end
@@ -2666,7 +2692,7 @@ local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
             Script.Temp.StaffDetectorConnections.PlayerRemoving = Players.PlayerRemoving:Connect(function(player)
                 local staffInfo = Script.Temp.DetectedStaff and Script.Temp.DetectedStaff[player.UserId]
                 if staffInfo then
-                    Script.Functions.Alert("[Anti-Admin] Staff left: " .. staffInfo.Name .. " (" .. staffInfo.Role .. ")", 10)
+                    Script.Functions.Alert("管理员已离开：" .. staffInfo.Name .. "（" .. staffInfo.Role .. "）", 10)
                     Script.Temp.DetectedStaff[player.UserId] = nil
                 end
             end)
@@ -2678,7 +2704,7 @@ local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
                 Script.Temp.StaffDetectorConnections = nil
             end
             Script.Temp.DetectedStaff = nil
-            Script.Functions.Alert("[Anti-Admin] Staff detection disabled.", 3)
+            Script.Functions.Alert("管理员检测已关闭", 3)
         end
     end)
 end
@@ -2906,7 +2932,7 @@ MenuGroup:AddToggle("ShowCustomCursor", {Text = "自定义鼠标", Default = tru
 MenuGroup:AddDivider()
 MenuGroup:AddLabel("菜单快捷键"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = false, Text = "菜单快捷键" })
 MenuGroup:AddLabel("YDC HUB · y1.0")
-MenuGroup:AddButton("Unload", function() Library:Unload() end)
+MenuGroup:AddButton("卸载脚本", function() Library:Unload() end)
 
 
 Library.ToggleKeybind = Options.MenuKeybind
