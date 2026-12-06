@@ -2399,7 +2399,7 @@ local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("Player") do
     PlayerGroupBox:AddToggle("飞行", {
         Text = "飞行",
         Default = false
-    })
+    }):AddKeyPicker("FlyKey", {
         Mode = "Toggle",
         Default = "F",
         Text = "飞行",
