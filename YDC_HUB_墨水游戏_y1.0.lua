@@ -217,10 +217,7 @@ local function makeToggle(key, config, widget)
 end
 local function getCategoryTab(category, groupName)
     local map = {
-        ["玩家透视"] = "透视",
-        ["躲猫猫透视"] = "透视",
-        ["透视设置"] = "透视设置",
-        ["自身设置"] = "透视设置",
+        ["自身设置"] = "自身设置",
         ["YDC HUB / 核心功能"] = "核心功能",
         ["木头人"] = "红绿灯",
         ["椪糖挑战"] = "木糖饼",
@@ -449,7 +446,7 @@ makeToggle = function(key, config, widget)
         local value = colorConfig.Default or Color3.new(1, 1, 1)
         local colorWidget
         pcall(function()
-            colorWidget = getCategoryTab("视觉效果", "透视设置"):Colorpicker({
+            colorWidget = getCategoryTab("视觉效果", "自身设置"):Colorpicker({
                 Title = name,
                 Default = value,
                 Callback = function(nextValue)
@@ -577,11 +574,10 @@ local function createShortcuts()
         {name = "完美拔河", key = "PerfectPull"},
         {name = "自动QTE", key = "AutoMingleQTE"},
         {name = "无限跳跃", key = "InfiniteJump"},
-        {name = "飞行", key = "飞行"},
-        {name = "穿墙", key = "穿墙"},
+        {name = "飞行", key = "Fly"},
+        {name = "穿墙", key = "Noclip"},
         {name = "低画质", key = "LowGFX"},
         {name = "员工检测", key = "StaffDetector"},
-        {name = "玩家透视", key = "HiderESP"},
     }
     local slots = {1, 2, 3, 9}
     local buttons = {}
@@ -769,16 +765,6 @@ local localPlayer = lplr
 
 local camera = workspace.CurrentCamera
 
-type ESP = {
-    Color: Color3,
-    IsEntity: boolean,
-    Object: Instance,
-    Offset: Vector3,
-    Text: string,
-    TextParent: Instance,
-    Type: string,
-}
-
 local Script = {
     GameStateChanged = Instance.new("BindableEvent"),
     GameState = "unknown",
@@ -786,15 +772,6 @@ local Script = {
     Maid = Maid.new(),
     Connections = {},
     Functions = {},
-    ESPTable = {
-        Player = {},
-        Seeker = {},
-        Hider = {},
-        Guard = {},
-        Door = {},
-        None = {},
-        Key = {},
-    },
     Temp = {}
 }
 
@@ -815,226 +792,6 @@ end
 
 function Script.Functions.Warn(message: string)
     warn("WARN - YDC HUB:", message)
-end
-
-function Script.Functions.ESP(args: ESP)
-    if not args.Object then return Script.Functions.Warn("ESP Object is nil") end
-
-    local ESPManager = {
-        Object = args.Object,
-        Text = args.Text or "No Text",
-        TextParent = args.TextParent,
-        Color = args.Color or Color3.new(),
-        Offset = args.Offset or Vector3.zero,
-        IsEntity = args.IsEntity or false,
-        Type = args.Type or "None",
-
-        Highlights = {},
-        Humanoid = nil,
-        RSConnection = nil,
-
-        Connections = {}
-    }
-
-    local tableIndex = #Script.ESPTable[ESPManager.Type] + 1
-
-    if ESPManager.IsEntity and ESPManager.Object.PrimaryPart.Transparency == 1 then
-        ESPManager.Object:SetAttribute("Transparency", ESPManager.Object.PrimaryPart.Transparency)
-        ESPManager.Humanoid = Instance.new("Humanoid", ESPManager.Object)
-        ESPManager.Object.PrimaryPart.Transparency = 0.99
-    end
-
-    local highlight = Instance.new("Highlight") do
-        highlight.Adornee = ESPManager.Object
-        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-        highlight.FillColor = ESPManager.Color
-        highlight.FillTransparency = Options.ESPFillTransparency.Value
-        highlight.OutlineColor = ESPManager.Color
-        highlight.OutlineTransparency = Options.ESPOutlineTransparency.Value
-        highlight.Enabled = Toggles.ESPHighlight.Value
-        highlight.Parent = ESPManager.Object
-    end
-
-    table.insert(ESPManager.Highlights, highlight)
-
-
-    local billboardGui = Instance.new("BillboardGui") do
-        billboardGui.Adornee = ESPManager.TextParent or ESPManager.Object
-		billboardGui.AlwaysOnTop = true
-		billboardGui.ClipsDescendants = false
-		billboardGui.Size = UDim2.new(0, 1, 0, 1)
-		billboardGui.StudsOffset = ESPManager.Offset
-        billboardGui.Parent = ESPManager.TextParent or ESPManager.Object
-	end
-
-    local textLabel = Instance.new("TextLabel") do
-		textLabel.BackgroundTransparency = 1
-		textLabel.Font = Enum.Font.Oswald
-		textLabel.Size = UDim2.new(1, 0, 1, 0)
-		textLabel.Text = ESPManager.Text
-		textLabel.TextColor3 = ESPManager.Color
-		textLabel.TextSize = Options.ESPTextSize.Value
-        textLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
-        textLabel.TextStrokeTransparency = 0.75
-        textLabel.Parent = billboardGui
-	end
-
-    function ESPManager.SetColor(newColor: Color3)
-        ESPManager.Color = newColor
-
-        for _, highlight in pairs(ESPManager.Highlights) do
-            highlight.FillColor = newColor
-            highlight.OutlineColor = newColor
-        end
-
-        textLabel.TextColor3 = newColor
-    end
-
-    function ESPManager.Destroy()
-        if ESPManager.RSConnection then
-            ESPManager.RSConnection:Disconnect()
-        end
-
-        if ESPManager.IsEntity and ESPManager.Object then
-            if ESPManager.Object.PrimaryPart then
-                ESPManager.Object.PrimaryPart.Transparency = ESPManager.Object.PrimaryPart:GetAttribute("Transparency")
-            end
-            if ESPManager.Humanoid then
-                ESPManager.Humanoid:Destroy()
-            end
-        end
-
-        for _, highlight in pairs(ESPManager.Highlights) do
-            highlight:Destroy()
-        end
-        if billboardGui then billboardGui:Destroy() end
-
-        if Script.ESPTable[ESPManager.Type][tableIndex] then
-            Script.ESPTable[ESPManager.Type][tableIndex] = nil
-        end
-
-        for _, conn in pairs(ESPManager.Connections) do
-            pcall(function()
-                conn:Disconnect()
-            end)
-        end
-        ESPManager.Connections = {}
-    end
-
-    ESPManager.RSConnection = RunService.RenderStepped:Connect(function()
-        if not ESPManager.Object or not ESPManager.Object:IsDescendantOf(workspace) then
-            ESPManager.Destroy()
-            return
-        end
-
-        for _, highlight in pairs(ESPManager.Highlights) do
-            highlight.Enabled = Toggles.ESPHighlight.Value
-            highlight.FillTransparency = Options.ESPFillTransparency.Value
-            highlight.OutlineTransparency = Options.ESPOutlineTransparency.Value
-        end
-        textLabel.TextSize = Options.ESPTextSize.Value
-
-        if Toggles.ESPDistance.Value then
-            textLabel.Text = string.format("%s\n[%s]", ESPManager.Text, math.floor(Script.Functions.DistanceFromCharacter(ESPManager.Object)))
-        else
-            textLabel.Text = ESPManager.Text
-        end
-    end)
-
-    function ESPManager.GiveSignal(signal)
-        table.insert(ESPManager.Connections, signal)
-    end
-
-    Script.ESPTable[ESPManager.Type][tableIndex] = ESPManager
-    return ESPManager
-end
-
-function Script.Functions.SeekerESP(player : Player)
-    if player:GetAttribute("IsHunter") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-        local esp = Script.Functions.ESP({
-            Object = player.Character,
-            Text = player.Name .. "（追捕者）",
-            Color = Options.SeekerEspColor.Value,
-            Offset = Vector3.new(0, 3, 0),
-            Type = "Seeker"
-        })
-    end
-end
-
-function Script.Functions.HiderESP(player : Player)
-    if player:GetAttribute("IsHider") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-        local esp = Script.Functions.ESP({
-            Object = player.Character,
-            Text = player.Name .. "（躲藏者）",
-            Color = Options.HiderEspColor.Value,
-            Offset = Vector3.new(0, 3, 0),
-            Type = "Hider"
-        })
-        player:GetAttributeChangedSignal("IsHider"):Once(function()
-            if not player:GetAttribute("IsHider") then
-                esp.Destroy()
-            end
-        end)
-    end
-end
-
-function Script.Functions.KeyESP(key)
-    if key:IsA("Model") and key.PrimaryPart then
-        local esp = Script.Functions.ESP({
-            Object = key,
-            Text = key.Name .. " (Key)",
-            Color = Options.KeyEspColor.Value,
-            Offset = Vector3.new(0, 1, 0),
-            Type = "Key",
-            IsEntity = true
-        })
-    end
-end
-
-function Script.Functions.DoorESP(door)
-    if door:IsA("Model") and door.Name == "FullDoorAnimated" and door.PrimaryPart then
-        local keyNeeded = door:GetAttribute("KeyNeeded") or "None"
-        local esp = Script.Functions.ESP({
-            Object = door,
-            Text = "门（所需钥匙：" .. keyNeeded .. ")",
-            Color = Options.DoorEspColor.Value,
-            Offset = Vector3.new(0, 2, 0),
-            Type = "Door",
-            IsEntity = true
-        })
-    end
-end
-
-function Script.Functions.GuardESP(character)
-    if character and character:FindFirstChild("HumanoidRootPart") then
-        local esp = Script.Functions.ESP({
-            Object = character,
-            Text = "员工",
-            Color = Options.GuardEspColor.Value,
-            Offset = Vector3.new(0, 3, 0),
-            Type = "Guard"
-        })
-    end
-end
-
-function Script.Functions.PlayerESP(player: Player)
-    if not (player.Character and player.Character.PrimaryPart and player.Character:FindFirstChild("Humanoid") and player.Character.Humanoid.Health > 0) then return end
-
-    local playerEsp = Script.Functions.ESP({
-        Type = "Player",
-        Object = player.Character,
-        Text = string.format("%s [%s]", player.DisplayName, player.Character.Humanoid.Health),
-        TextParent = player.Character.PrimaryPart,
-        Color = Options.PlayerEspColor.Value
-    })
-
-    playerEsp.GiveSignal(player.Character.Humanoid.HealthChanged:Connect(function(newHealth)
-        if newHealth > 0 then
-            playerEsp.Text = string.format("%s [%s]", player.DisplayName, newHealth)
-        else
-            playerEsp.Destroy()
-        end
-    end))
 end
 
 Script.Functions.SafeRequire = function(module)
@@ -1431,22 +1188,6 @@ Script.Functions.CheckPlayersVisibility = function()
     end
 end
 
-function Script.Functions.SetupOtherPlayerConnection(player: Player)
-    if player.Character then
-        if Toggles.PlayerESP.Value then
-            Script.Functions.PlayerESP(player)
-        end
-    end
-
-    Library:GiveSignal(player.CharacterAdded:Connect(function(newCharacter)
-        task.delay(0.1, function()
-            if Toggles.PlayerESP.Value then
-                Script.Functions.PlayerESP(player)
-            end
-        end)
-    end))
-end
-
 function Script.Functions.DisableAntiFling()
     if Toggles.AntiFlingToggle.Value then
         Toggles.AntiFlingToggle:SetValue(false)
@@ -1487,238 +1228,6 @@ function Script.Functions.WinGlassBridge()
     if call then
         task.delay(0.5, Script.Functions.EnableAntiFling)
     end
-end
-
-local MAIN_ESP_META = {
-    {
-        metaName = "PlayerESP",
-        text = "Player",
-        default = false,
-        color = {
-            metaName = "PlayerEspColor",
-            default = Color3.fromRGB(255, 255, 255)
-        },
-        func = function()
-            for _, player in pairs(Players:GetPlayers()) do
-                if player == localPlayer then continue end
-                Script.Functions.PlayerESP(player)
-            end
-        end
-    },
-    {
-        metaName = "GuardESP",
-        text = "Guard",
-        default = false,
-        color = {
-            metaName = "GuardEspColor",
-            default = Color3.fromRGB(200, 100, 200)
-        },
-        func = function()
-            local live = workspace:FindFirstChild("Live")
-            if not live then return end
-            for _, descendant in pairs(live:GetChildren()) do
-                if descendant:IsA("Model") and descendant.Parent and descendant.Parent.Name == "Live" and descendant:FindFirstChild("TypeOfGuard") then
-                    if string.find(descendant.Name, "Guard") then
-                        Script.Functions.GuardESP(descendant)
-                    end
-                end
-            end
-        end,
-        descendantcheck = function(descendant)
-            if descendant:IsA("Model") and descendant.Parent and descendant.Parent.Name == "Live" and descendant:FindFirstChild("TypeOfGuard") then
-                if string.find(descendant.Name, "Guard") then
-                    Script.Functions.GuardESP(descendant)
-                end
-            end
-        end
-    }
-}
-
-local MainESPGroup = Tabs.Visuals:AddLeftGroupbox("玩家透视") do
-    for _, meta in pairs(MAIN_ESP_META) do
-        MainESPGroup:AddToggle(meta.metaName, {
-            Text = meta.text,
-            Default = meta.default
-        }):AddColorPicker(meta.color.metaName, {
-            Default = meta.color.default
-        })
-
-        Toggles[meta.metaName]:OnChanged(function(call)
-            if call then
-                if meta.func then
-                    meta.func(call)
-                end
-            else
-                for _, esp in pairs(Script.ESPTable[meta.text]) do
-                    esp.Destroy()
-                end
-            end
-        end)
-
-        if meta.descendantcheck then
-            Library:GiveSignal(workspace.DescendantAdded:Connect(function(descendant)
-                if not Toggles[meta.metaName].Value then return end
-                meta.descendantcheck(descendant)
-            end))
-        end
-    end
-end
-
-local ESP_META = {
-    {
-        metaName = "HiderESP",
-        text = "Hider",
-        default = false,
-        color = {
-            metaName = "HiderEspColor",
-            default = Color3.fromRGB(0, 255, 0)
-        },
-        checkType = "player"
-    },
-    {
-        metaName = "SeekerESP",
-        text = "Seeker",
-        default = false,
-        color = {
-            metaName = "SeekerEspColor",
-            default = Color3.fromRGB(255, 0, 0)
-        },
-        checktype = "player"
-    },
-    {
-        metaName = "KeyESP",
-        text = "Key",
-        default = false,
-        color = {
-            metaName = "KeyEspColor",
-            default = Color3.fromRGB(255, 255, 0)
-        },
-        checktype = "key",
-        descendantcheck = function(descendant)
-            local hideAndSeekMap = workspace:FindFirstChild("HideAndSeekMap")
-            if not hideAndSeekMap then return end
-            if descendant:IsA("Model") and descendant.Parent and descendant.Parent.Name == "KEYS" and descendant.Parent.Parent == hideAndSeekMap then
-                Script.Functions.KeyESP(descendant)
-            end
-        end
-    },
-    {
-        metaName = "DoorESP",
-        text = "Door",
-        default = false,
-        color = {
-            metaName = "DoorEspColor",
-            default = Color3.fromRGB(0, 128, 255)
-        },
-        checktype = "door",
-        descendantcheck = function(descendant)
-            local hideAndSeekMap = workspace:FindFirstChild("HideAndSeekMap")
-            if not hideAndSeekMap then return end
-            if descendant:IsA("Model") and descendant.Name == "FullDoorAnimated" and descendant.Parent and descendant.Parent.Parent and descendant.Parent.Parent.Name == "NEWFIXEDDOORS" then
-                Script.Functions.DoorESP(descendant)
-            end
-        end
-    }
-}
-
-local ESPGroupBox = Tabs.Visuals:AddLeftGroupbox("躲猫猫透视") do
-    for _, meta in pairs(ESP_META) do
-        ESPGroupBox:AddToggle(meta.metaName, {
-            Text = meta.text,
-            Default = meta.default
-        }):AddColorPicker(meta.color.metaName, {
-            Default = meta.color.default
-        })
-
-        Toggles[meta.metaName]:OnChanged(function(call)
-            if call then
-                if not string.find(Script.GameState, "HideAndSeek") then return end
-                if meta.checktype == "player" then
-                    for _, player in pairs(Players:GetPlayers()) do
-                        Script.Functions[meta.metaName](player)
-                    end
-                elseif meta.checktype == "key" then
-                    local hideAndSeekMap = workspace:FindFirstChild("HideAndSeekMap")
-                    if hideAndSeekMap then
-                        local keysFolder = hideAndSeekMap:FindFirstChild("KEYS")
-                        if keysFolder then
-                            for _, key in pairs(keysFolder:GetChildren()) do
-                                Script.Functions.KeyESP(key)
-                            end
-                        end
-                    end
-                elseif meta.checktype == "door" then
-                    local hideAndSeekMap = workspace:FindFirstChild("HideAndSeekMap")
-                    if hideAndSeekMap then
-                        local newFixedDoors = hideAndSeekMap:FindFirstChild("NEWFIXEDDOORS")
-                        if newFixedDoors then
-                            for _, floor in pairs(newFixedDoors:GetChildren()) do
-                                if floor.Name:match("^Floor") then
-                                    for _, door in pairs(floor:GetChildren()) do
-                                        Script.Functions.DoorESP(door)
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            else
-                for _, esp in pairs(Script.ESPTable[meta.text]) do
-                    esp.Destroy()
-                end
-            end
-        end)
-
-        Options[meta.color.metaName]:OnChanged(function(value)
-            for _, esp in pairs(Script.ESPTable[meta.text]) do
-                esp.SetColor(value)
-            end
-        end)
-
-        if meta.descendantcheck then
-            Library:GiveSignal(workspace.DescendantAdded:Connect(function(descendant)
-                if not string.find(Script.GameState, "HideAndSeek") then return end
-                if not Toggles[meta.metaName].Value then return end
-                meta.descendantcheck(descendant)
-            end))
-        end
-    end
-end
-
-local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("透视设置") do
-    ESPSettingsGroupBox:AddToggle("ESPHighlight", {
-        Text = "启用高亮",
-        Default = true,
-    })
-
-    ESPSettingsGroupBox:AddToggle("ESPDistance", {
-        Text = "显示距离",
-        Default = true,
-    })
-
-    ESPSettingsGroupBox:AddSlider("ESPFillTransparency", {
-        Text = "填充透明度",
-        Default = 0.75,
-        Min = 0,
-        Max = 1,
-        Rounding = 2
-    })
-
-    ESPSettingsGroupBox:AddSlider("ESPOutlineTransparency", {
-        Text = "轮廓透明度",
-        Default = 0,
-        Min = 0,
-        Max = 1,
-        Rounding = 2
-    })
-
-    ESPSettingsGroupBox:AddSlider("ESPTextSize", {
-        Text = "文字大小",
-        Default = 22,
-        Min = 16,
-        Max = 26,
-        Rounding = 0
-    })
 end
 
 local SelfGroupBox = Tabs.Visuals:AddRightGroupbox("自身设置") do
@@ -2784,15 +2293,6 @@ Library:GiveSignal(workspace:WaitForChild("Values"):WaitForChild("CurrentGame"):
         Script.Functions.HandleAutowin()
     end
 
-    if string.find(Script.GameState, "HideAndSeek") then
-        for _, meta in pairs(ESP_META) do
-            if not Toggles[meta.metaName] then continue end
-            if Toggles[meta.metaName].Value then
-                Toggles[meta.metaName]:SetValue(false)
-                Toggles[meta.metaName]:SetValue(true)
-            end
-        end
-    end
 end))
 
 Toggles.AutoPull:OnChanged(function(call)
@@ -2814,15 +2314,6 @@ Library:GiveSignal(UserInputService.JumpRequest:Connect(function()
     end
 end))
 
-for _, player in pairs(Players:GetPlayers()) do
-    if player == localPlayer then continue end
-    Script.Functions.SetupOtherPlayerConnection(player)
-end
-
-Library:GiveSignal(Players.PlayerAdded:Connect(function(player)
-    if player == localPlayer then return end
-    Script.Functions.SetupOtherPlayerConnection(player)
-end))
 
 task.spawn(function() pcall(Script.Functions.OnLoad) end)
 
