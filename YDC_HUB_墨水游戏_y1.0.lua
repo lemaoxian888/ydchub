@@ -939,7 +939,7 @@ function Script.Functions.SeekerESP(player : Player)
     if player:GetAttribute("IsHunter") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
         local esp = Script.Functions.ESP({
             Object = player.Character,
-            Text = player.Name .. " (Seeker)",
+            Text = player.Name .. "（追捕者）",
             Color = Options.SeekerEspColor.Value,
             Offset = Vector3.new(0, 3, 0),
             Type = "Seeker"
@@ -951,7 +951,7 @@ function Script.Functions.HiderESP(player : Player)
     if player:GetAttribute("IsHider") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
         local esp = Script.Functions.ESP({
             Object = player.Character,
-            Text = player.Name .. " (Hider)",
+            Text = player.Name .. "（躲藏者）",
             Color = Options.HiderEspColor.Value,
             Offset = Vector3.new(0, 3, 0),
             Type = "Hider"
@@ -1106,7 +1106,7 @@ Script.Functions.RevealGlassBridge = function()
         AnnouncementOneLine = true,
         FasterTween = true,
         DisplayTime = 10,
-        AnnouncementDisplayText = "[YDC HUB]: Safe tiles are green, breakable tiles are red!"
+        AnnouncementDisplayText = "[YDC HUB]：安全地板已标绿，可破坏地板已标红！"
     })
 end
 
@@ -2285,7 +2285,7 @@ Toggles.FOVToggle:OnChanged(function(call)
     end
 end)
 
-local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("Player") do
+local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("玩家") do
     PlayerGroupBox:AddSlider("SpeedSlider", {
         Text = "行走速度",
         Default = 16,
@@ -2349,7 +2349,7 @@ function Script.Functions.HookShittyAntiFlingDetection()
     end
     local Main = lplr.Character:WaitForChild("主要功能")
     if Main.Enabled then
-        Script.Functions.Alert("Patched the Ink Game shitty Anti Fling :omegalul:", 1)
+        Script.Functions.Alert("已修复墨水游戏的反甩飞检测", 1)
     end
     pcall(function()
         Main.Enabled = false
@@ -2666,14 +2666,14 @@ function Script.Functions.HandleAutowin()
     end)
 
     if States[Script.GameState] then
-        Script.Functions.Alert("[Auto Win]: Running on "..tostring(Script.GameState))
+        Script.Functions.Alert("[自动通关]：当前关卡 "..tostring(Script.GameState))
         task.spawn(function()
             Script.Functions.EffectsNotification("[Auto Win]: Running on "..tostring(Script.GameState), 10)
         end)
         lastCleanupFunction = States[Script.GameState]()
     else
         task.spawn(function()
-            Script.Functions.EffectsNotification("[Auto Win]: Waiting for the next game...", 10)
+            Script.Functions.EffectsNotification("[自动通关]：等待下一局游戏...", 10)
         end)
         Script.Functions.Alert("[Auto Win]: Waiting for the next game...")
     end
