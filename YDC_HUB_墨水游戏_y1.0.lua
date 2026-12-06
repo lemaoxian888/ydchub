@@ -2,6 +2,9 @@ if not getgenv().shared then
     getgenv().shared = {}
 end
 
+getgenv().YDC_InkGame_status = "正在初始化"
+getgenv().YDC_InkGame_error = nil
+
 if getgenv().YDC_InkGame_loaded then
     pcall(function()
         local old = shared.YDC_InkGame_Library
@@ -81,18 +84,24 @@ local windOk, windSource = pcall(function()
     return game:HttpGet(WINDUI_URL)
 end)
 if not windOk or type(windSource) ~= "string" or #windSource == 0 then
-    warn("[YDC HUB] WindUI 下载失败: " .. tostring(windSource))
-    return
+    getgenv().YDC_InkGame_loaded = false
+    getgenv().YDC_InkGame_status = "启动失败"
+    getgenv().YDC_InkGame_error = "WindUI 下载失败: " .. tostring(windSource)
+    error(getgenv().YDC_InkGame_error, 0)
 end
 local compileOk, windChunk = pcall(loadstring, windSource)
 if not compileOk or type(windChunk) ~= "function" then
-    warn("[YDC HUB] WindUI 编译失败: " .. tostring(windChunk))
-    return
+    getgenv().YDC_InkGame_loaded = false
+    getgenv().YDC_InkGame_status = "启动失败"
+    getgenv().YDC_InkGame_error = "WindUI 编译失败: " .. tostring(windChunk)
+    error(getgenv().YDC_InkGame_error, 0)
 end
 local initOk, WindUI = pcall(windChunk)
 if not initOk or type(WindUI) ~= "table" then
-    warn("[YDC HUB] WindUI 初始化失败: " .. tostring(WindUI))
-    return
+    getgenv().YDC_InkGame_loaded = false
+    getgenv().YDC_InkGame_status = "启动失败"
+    getgenv().YDC_InkGame_error = "WindUI 初始化失败: " .. tostring(WindUI)
+    error(getgenv().YDC_InkGame_error, 0)
 end
 local mainWindow
 local isWindowOpen = false
@@ -233,14 +242,17 @@ local function getCategoryTab(category, groupName)
     if category == "界面设置" then
         if not uiTabs.__settingsSection then
             uiTabs.__settingsSection = mainWindow:Section({Title = "设置", Opened = true})
+            assert(uiTabs.__settingsSection, "WindUI 设置分区创建失败")
         end
         tab = uiTabs.__settingsSection:Tab({Title = title})
     else
         if not uiTabs.__mainSection then
             uiTabs.__mainSection = mainWindow:Section({Title = "墨水游戏", Opened = true})
+            assert(uiTabs.__mainSection, "WindUI 主分区创建失败")
         end
         tab = uiTabs.__mainSection:Tab({Title = title})
     end
+    assert(tab, "WindUI 标签创建失败: " .. tostring(title))
     uiTabs[key] = tab
     return tab
 end
@@ -260,7 +272,9 @@ function Library:CreateWindow(config)
         BackgroundImageTransparency = 0.25,
         Radius = 0,
     })
-    if not mainWindow then return nil end
+    assert(mainWindow, "WindUI 窗口创建失败")
+    assert(type(mainWindow.Section) == "function", "当前 WindUI 不支持 Section 接口")
+    assert(type(mainWindow.Destroy) == "function", "WindUI 窗口接口不完整")
     isWindowOpen = true
     pcall(function()
         mainWindow:EditOpenButton({
@@ -2874,3 +2888,7 @@ SaveManager:BuildConfigSection(Tabs["界面设置"])
 ThemeManager:ApplyToTab(Tabs["界面设置"])
 
 SaveManager:LoadAutoloadConfig()
+
+getgenv().YDC_InkGame_status = "启动成功"
+getgenv().YDC_InkGame_error = nil
+getgenv().YDC_InkGame_loaded = true
