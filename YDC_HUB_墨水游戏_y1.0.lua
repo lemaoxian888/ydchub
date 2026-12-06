@@ -2318,7 +2318,7 @@ local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("玩家") do
         SyncToggleState = true
     })
 
-    PlayerGroupBox:AddToggle("穿墙", {
+    PlayerGroupBox:AddToggle("Noclip", {
         Text = "穿墙",
         Default = false
     }):AddKeyPicker("NoclipKey", {
@@ -2333,7 +2333,7 @@ local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("玩家") do
         Default = false
     })
 
-    PlayerGroupBox:AddToggle("飞行", {
+    PlayerGroupBox:AddToggle("Fly", {
         Text = "飞行",
         Default = false
     }):AddKeyPicker("FlyKey", {
