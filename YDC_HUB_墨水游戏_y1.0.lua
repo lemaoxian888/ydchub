@@ -450,11 +450,21 @@ makeToggle = function(key, config, widget)
 end
 local function createShortcuts()
     local parent
-    pcall(function() if type(gethui) == "function" then parent = gethui() end end)
+    pcall(function()
+        if type(gethui) == "function" then
+            local candidate = gethui()
+            if typeof(candidate) == "Instance" then parent = candidate end
+        end
+    end)
     if not parent then
-        pcall(function() parent = game:GetService("CoreGui") end)
+        pcall(function()
+            local candidate = game:GetService("CoreGui")
+            if typeof(candidate) == "Instance" then parent = candidate end
+        end)
     end
-    if not parent then parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") end
+    if not parent then
+        parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    end
     shortcutGui = Instance.new("ScreenGui")
     shortcutGui.Name = "YDC_InkGame_Shortcuts"
     shortcutGui.ResetOnSpawn = false
@@ -546,7 +556,7 @@ local function createShortcuts()
     local actions = {
         {name = "自动通关", key = "InkGameAutowin"},
         {name = "反甩飞", key = "AntiFlingToggle"},
-        {name = "杀戮光环", key = "KillauraInkGame"},
+        {name = "狂暴bot", key = "KillauraInkGame"},
         {name = "红绿灯无敌", key = "RedLightGodmode"},
         {name = "糖饼免疫", key = "ImmuneDalgonaGame"},
         {name = "自动拔河", key = "AutoPull"},
@@ -1129,95 +1139,6 @@ function Script.Functions.EffectsNotification(text, dur)
         DisplayTime = dur,
         AnnouncementDisplayText = text
     })
-end
-
-Script.Functions.BypassRagdoll = function()
-    local Players = game:GetService("Players")
-    local ReplicatedStorage = game:GetService("ReplicatedStorage")
-    local SharedFunctions = Script.Functions.SafeRequire(ReplicatedStorage.Modules.SharedFunctions)
-
-    local LocalPlayer = Players.LocalPlayer
-    local Character = LocalPlayer.Character
-    if not Character then return end
-    local Humanoid = Character:FindFirstChild("Humanoid")
-    local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
-    local Torso = Character:FindFirstChild("Torso")
-    if not (Humanoid and HumanoidRootPart and Torso) then return end
-
-    local function restoreHumanoidStates()
-        Humanoid.PlatformStand = false
-        Humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
-        Humanoid:SetStateEnabled(Enum.HumanoidStateType.Freefall, true)
-        Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
-        Humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
-        for _, state in pairs({
-            Enum.HumanoidStateType.FallingDown,
-            Enum.HumanoidStateType.Seated,
-            Enum.HumanoidStateType.Swimming,
-            Enum.HumanoidStateType.Flying,
-            Enum.HumanoidStateType.StrafingNoPhysics,
-            Enum.HumanoidStateType.Ragdoll
-        }) do
-            Humanoid:SetStateEnabled(state, false)
-        end
-    end
-
-    local function cleanupRagdoll()
-        for _, obj in pairs(HumanoidRootPart:GetChildren()) do
-            if obj:IsA("BallSocketConstraint") or obj.Name:match("^CacheAttachment") then
-                obj:Destroy()
-            end
-        end
-
-        local joints = {"Left Hip", "Left Shoulder", "Neck", "Right Hip", "Right Shoulder"}
-        for _, jointName in pairs(joints) do
-            local motor = Torso:FindFirstChild(jointName)
-            if motor and motor:IsA("Motor6D") and not motor.Part0 then
-                motor.Part0 = Torso
-            end
-        end
-
-        for _, part in pairs(Character:GetChildren()) do
-            if part:IsA("BasePart") and part:FindFirstChild("BoneCustom") then
-                part.BoneCustom:Destroy()
-            end
-        end
-
-        for _, folderName in pairs({"Ragdoll", "Stun", "RotateDisabled", "RagdollWakeupImmunity", "InjuredWalking"}) do
-            local folder = Character:FindFirstChild(folderName)
-            if folder then
-                folder:Destroy()
-            end
-        end
-
-        local LocalRagdolls = workspace.Effects:FindFirstChild("LocalRagdolls")
-        if LocalRagdolls then
-            local ragdollModel = LocalRagdolls:FindFirstChild(LocalPlayer.Name)
-            if ragdollModel then
-                ragdollModel:Destroy()
-            end
-        end
-    end
-
-    restoreHumanoidStates()
-    cleanupRagdoll()
-
-
-    connection = Character.ChildAdded:Connect(function(child)
-        if child.Name == "Ragdoll" or child.Name == "Stun" or child.Name == "RotateDisabled" or child.Name == "Waiting" then
-            task.defer(function()
-                child:Destroy()
-                restoreHumanoidStates()
-                cleanupRagdoll()
-            end)
-        end
-    end)
-
-    return function()
-        if connection then
-            connection:Disconnect()
-        end
-    end
 end
 
 Script.Functions.BypassDalgonaGame = function()
@@ -1910,7 +1831,7 @@ local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("木头人") do
         if enabled then
             if not hookmetamethod then
                 Script.Functions.Alert("当前执行器不支持此功能 :(")
-                Toggles.RedLightGodMode:SetValue(false)
+                Toggles.RedLightGodmode:SetValue(false)
                 return
             end
             local TrafficLightImage = lplr.PlayerGui:FindFirstChild("ImpactFrames") and lplr.PlayerGui.ImpactFrames:FindFirstChild("TrafficLightEmpty")
@@ -1970,7 +1891,6 @@ local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("木头人") do
         if lplr.Character and lplr.Character:FindFirstChild("InjuredWalking") then
             lplr.Character.InjuredWalking:Destroy()
         end
-        Script.Functions.BypassRagdoll()
 
     end)
 end
@@ -2323,14 +2243,6 @@ local MiscGroup = Tabs.Main:AddRightGroupbox("其他 / 复制") do
 
     MiscGroup:AddDivider()
 
-    MiscGroup:AddToggle("AntiRagdoll", {
-        Text = "防布娃娃 + 防眩晕",
-        Default = false
-    })
-
-    MiscGroup:AddButton("移除布娃娃效果", Script.Functions.BypassRagdoll)
-
-    MiscGroup:AddDivider()
     MiscGroup:AddToggle("SpectateModeToggler", {
         Text = "启用观战模式",
         Default = false
@@ -2352,21 +2264,6 @@ local MiscGroup = Tabs.Main:AddRightGroupbox("其他 / 复制") do
 
     MiscGroup:AddButton("修复玩家可见性", Script.Functions.CheckPlayersVisibility)
 end
-
-Toggles.AntiRagdoll:OnChanged(function(call)
-    if call then
-        Script.Functions.Alert("防布娃娃 + 防眩晕已开启", 3)
-        Script.Functions.BypassRagdoll()
-        task.spawn(function()
-            repeat
-                task.wait()
-                Script.Functions.BypassRagdoll()
-            until not Toggles.AntiRagdoll.Value or Library.Unloaded
-        end)
-    else
-        Script.Functions.Alert("防布娃娃 + 防眩晕已关闭", 3)
-    end
-end)
 
 Library:GiveSignal(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
     if workspace.CurrentCamera then
@@ -2579,7 +2476,12 @@ end)
 Toggles.SpeedToggle:OnChanged(function(call)
     if call then
         Script.Functions.Alert("速度功能已开启", 3)
-        Script.Temp.OldSpeed = lplr.Character.Humanoid.WalkSpeed
+        local humanoid = lplr.Character and lplr.Character:FindFirstChildOfClass("Humanoid")
+        if not humanoid then
+            Toggles.SpeedToggle:SetValue(false)
+            return
+        end
+        Script.Temp.OldSpeed = humanoid.WalkSpeed
         task.spawn(function()
             repeat
                 task.wait(0.5)
@@ -2588,7 +2490,10 @@ Toggles.SpeedToggle:OnChanged(function(call)
                 if call then
                     lplr.Character.Humanoid.WalkSpeed = Options.SpeedSlider.Value
                 else
-                    lplr.Character.Humanoid.WalkSpeed = Script.Temp.OldSpeed or 23
+                    local humanoid = lplr.Character and lplr.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = Script.Temp.OldSpeed or 16
+        end
                 end
             until not Toggles.SpeedToggle.Value or Library.Unloaded
         end)
@@ -2907,7 +2812,14 @@ end))
 
 task.spawn(function() pcall(Script.Functions.OnLoad) end)
 
-createShortcuts()
+local shortcutsOk, shortcutsError = pcall(createShortcuts)
+if not shortcutsOk then
+    warn("[YDC HUB] 快捷方式创建失败: " .. tostring(shortcutsError))
+    if shortcutGui then
+        pcall(function() shortcutGui:Destroy() end)
+        shortcutGui = nil
+    end
+end
 
 Library:OnUnload(function()
     pcall(function()
