@@ -2175,14 +2175,6 @@ local RebelGroup = Tabs.Main:AddLeftGroupbox("叛乱模式") do
     end)
 end
 
-local InformationGroup = Tabs.Main:AddRightGroupbox("信息") do
-    InformationGroup:AddLabel("欢迎使用 YDC HUB")
-    InformationGroup:AddLabel("墨水游戏脚本 · Version y1.0")
-    InformationGroup:AddLabel("")
-    InformationGroup:AddLabel("YDC HUB · 墨水游戏")
-    InformationGroup:AddButton("Unload", function() Library:Unload() end)
-end
-
 function Script.Functions.CleanTable(tab)
 	local res = {}
 	for i,v in pairs(tab) do
@@ -2910,7 +2902,6 @@ Library:OnUnload(function()
 end)
 
 local MenuGroup = Tabs["界面设置"]:AddLeftGroupbox("菜单")
-local CreditsGroup = Tabs["界面设置"]:AddRightGroupbox("Credits")
 
 MenuGroup:AddToggle("KeybindMenuOpen", { Default = false, Text = "打开按键菜单", Callback = function(value) Library.KeybindFrame.Visible = value end})
 MenuGroup:AddToggle("ShowCustomCursor", {Text = "自定义鼠标", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end})
