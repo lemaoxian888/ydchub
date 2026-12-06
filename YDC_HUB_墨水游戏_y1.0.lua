@@ -27,13 +27,13 @@ local function applyEffects(character)
 	local player = Players.LocalPlayer
 	local isOwner = (player.Name == "Yolmar_43")
 
-	levelText.Text = isOwner and "[ YDC HUB - 管理员 ]" or "[ YDC HUB - 用户 ]"
+	levelText.Text = isOwner and "[ YDC HUB - OWNER ]" or "[ YDC HUB - MEMBER ]"
 
 	local wave = 0
 	local rainbowHue = 0
 
 	local messages = {
-		"YDC HUB · 墨水游戏",
+		"YDC HUB · INK GAME",
 		"@" .. player.Name .. " · YDC HUB"
 	}
 	local msgIndex = 1
@@ -63,7 +63,7 @@ local function applyEffects(character)
 	end)
 
 	levelText:GetPropertyChangedSignal("Text"):Connect(function()
-		local correctText = isOwner and "[ YDC HUB - 管理员 ]" or "[ YDC HUB - 用户 ]"
+		local correctText = isOwner and "[ YDC HUB - OWNER ]" or "[ YDC HUB - MEMBER ]"
 		if levelText.Text ~= correctText then
 			levelText.Text = correctText
 		end
@@ -182,31 +182,31 @@ local function makeToggle(key, config, widget)
 end
 local function getCategoryTab(category, groupName)
     local map = {
-        ["玩家透视"] = "透视",
-        ["躲猫猫透视"] = "透视",
-        ["透视设置"] = "透视设置",
-        ["自身设置"] = "透视设置",
+        ["Main ESP"] = "透视",
+        ["Hide and Seek ESP"] = "透视",
+        ["ESP Settings"] = "透视设置",
+        ["Self"] = "透视设置",
         ["YDC HUB / 核心功能"] = "核心功能",
-        ["木头人"] = "红绿灯",
-        ["椪糖挑战"] = "木糖饼",
-        ["拔河"] = "拔河",
-        ["混合游戏"] = "混合游戏",
-        ["玻璃桥"] = "玻璃桥",
-        ["躲猫猫"] = "躲猫猫",
-        ["叛乱模式"] = "叛乱",
-        ["信息"] = "信息",
-        ["其他"] = "其他",
+        ["Red Light / Green Light"] = "红绿灯",
+        ["Dalgona Game"] = "木糖饼",
+        ["Tug Of War"] = "拔河",
+        ["Mingle"] = "Mingle",
+        ["Glass Bridge"] = "玻璃桥",
+        ["Hide And Seek"] = "躲猫猫",
+        ["Rebel"] = "叛乱",
+        ["Information"] = "信息",
+        ["Misc"] = "其他",
         ["Player"] = "角色",
-        ["安全"] = "安全",
-        ["性能优化"] = "性能",
-        ["菜单"] = "界面设置",
+        ["Security"] = "安全",
+        ["Performance"] = "性能",
+        ["Menu"] = "界面设置",
         ["Credits"] = "关于",
     }
     local title = map[groupName] or groupName
     local key = category .. "::" .. title
     if uiTabs[key] then return uiTabs[key] end
     local tab
-    if category == "界面设置" then
+    if category == "UI Settings" then
         if not uiTabs.__settingsSection then
             uiTabs.__settingsSection = mainWindow:Section({Title = "设置", Opened = true})
         end
@@ -404,14 +404,14 @@ local oldMakeToggle = makeToggle
 makeToggle = function(key, config, widget)
     local toggle = oldMakeToggle(key, config, widget)
     function toggle:AddKeyPicker(name, keyConfig)
-        return makeKeyPicker(getCategoryTab("主要功能", "Player"), name, keyConfig, self)
+        return makeKeyPicker(getCategoryTab("Main", "Player"), name, keyConfig, self)
     end
     function toggle:AddColorPicker(name, colorConfig)
         colorConfig = colorConfig or {}
         local value = colorConfig.Default or Color3.new(1, 1, 1)
         local colorWidget
         pcall(function()
-            colorWidget = getCategoryTab("视觉效果", "透视设置"):Colorpicker({
+            colorWidget = getCategoryTab("Visuals", "透视设置"):Colorpicker({
                 Title = name,
                 Default = value,
                 Callback = function(nextValue)
@@ -494,7 +494,7 @@ local function createShortcuts()
         button.Parent = header
         return button
     end
-    local edit = headerButton("编辑快捷方式", "编辑", -82, 38)
+    local edit = headerButton("EditShortcuts", "编辑", -82, 38)
     local lock = headerButton("LockShortcuts", "锁定", -40, 38)
     local popup = Instance.new("Frame")
     popup.Name = "ShortcutPicker"
@@ -529,8 +529,8 @@ local function createShortcuts()
         {name = "完美拔河", key = "PerfectPull"},
         {name = "自动QTE", key = "AutoMingleQTE"},
         {name = "无限跳跃", key = "InfiniteJump"},
-        {name = "飞行", key = "飞行"},
-        {name = "穿墙", key = "穿墙"},
+        {name = "飞行", key = "Fly"},
+        {name = "穿墙", key = "Noclip"},
         {name = "低画质", key = "LowGFX"},
         {name = "员工检测", key = "StaffDetector"},
         {name = "玩家透视", key = "HiderESP"},
@@ -660,9 +660,9 @@ local Window = Library:CreateWindow({
     MenuFadeTime = 0,
 })
 local Tabs = {
-    Main = Window:AddTab("主要功能"),
-    Visuals = Window:AddTab("视觉效果"),
-    ["界面设置"] = Window:AddTab("界面设置"),
+    Main = Window:AddTab("Main"),
+    Visuals = Window:AddTab("Visuals"),
+    ["UI Settings"] = Window:AddTab("UI Settings"),
 }
 getgenv().Linoria = {Options = Options, Toggles = Toggles}
 
@@ -755,14 +755,14 @@ local States = {}
 function Script.Functions.Alert(message: string, time_obj: number)
     Library:Notify(message, time_obj or 5)
 
-
+    --if TogglesNotifySound..Value then
         local sound = Instance.new("Sound", workspace) do
             sound.SoundId = "rbxassetid://4590662766"
             sound.Volume = 2
             sound.PlayOnRemove = true
             sound:Destroy()
         end
-
+    --end
 end
 
 function Script.Functions.Warn(message: string)
@@ -808,7 +808,7 @@ function Script.Functions.ESP(args: ESP)
     end
 
     table.insert(ESPManager.Highlights, highlight)
-
+    
 
     local billboardGui = Instance.new("BillboardGui") do
         billboardGui.Adornee = ESPManager.TextParent or ESPManager.Object
@@ -948,7 +948,7 @@ function Script.Functions.DoorESP(door)
         local keyNeeded = door:GetAttribute("KeyNeeded") or "None"
         local esp = Script.Functions.ESP({
             Object = door,
-            Text = "门（所需钥匙：" .. keyNeeded .. ")",
+            Text = "Door (Key: " .. keyNeeded .. ")",
             Color = Options.DoorEspColor.Value,
             Offset = Vector3.new(0, 2, 0),
             Type = "Door",
@@ -1006,7 +1006,7 @@ Script.Functions.ExecuteClick = function()
     local args = {
         "Clicked"
     }
-    game:GetService("ReplicatedStorage"):WaitForChild("Replication"):WaitForChild("Event"):FireServer(unpack(args))
+    game:GetService("ReplicatedStorage"):WaitForChild("Replication"):WaitForChild("Event"):FireServer(unpack(args))    
 end
 
 Script.Functions.CompleteDalgonaGame = function()
@@ -1178,7 +1178,7 @@ Script.Functions.BypassRagdoll = function()
     restoreHumanoidStates()
     cleanupRagdoll()
 
-
+    --[[local connection
     connection = Character.ChildAdded:Connect(function(child)
         if child.Name == "Ragdoll" or child.Name == "Stun" or child.Name == "RotateDisabled" or child.Name == "Waiting" then
             task.defer(function()
@@ -1193,7 +1193,7 @@ Script.Functions.BypassRagdoll = function()
         if connection then
             connection:Disconnect()
         end
-    end
+    end--]]
 end
 
 Script.Functions.BypassDalgonaGame = function()
@@ -1238,7 +1238,7 @@ Script.Functions.BypassDalgonaGame = function()
 
     local Remotes = ReplicatedStorage:WaitForChild("Remotes")
     local DalgonaRemote = Remotes:WaitForChild("DALGONATEMPREMPTE")
-
+    
     task.spawn(function()
         SharedFunctions.CreateFolder(LocalPlayer, "RecentGameStartedMessage", 0.01)
 
@@ -1311,7 +1311,7 @@ Script.Functions.BypassDalgonaGame = function()
             }):Play()
         end
 
-
+        -- Forcefully reset camera
         CurrentCamera.CameraType = Enum.CameraType.Custom
         if Humanoid then
             CurrentCamera.CameraSubject = Humanoid
@@ -1401,7 +1401,7 @@ Script.Functions.FireForkRemote = function()
         }
     }
     game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("UsedTool"):FireServer(unpack(args))
-
+    
 end
 
 Script.Functions.JoinDiscordServer = function() end
@@ -1575,7 +1575,7 @@ local MAIN_ESP_META = {
     }
 }
 
-local MainESPGroup = Tabs.Visuals:AddLeftGroupbox("玩家透视") do
+local MainESPGroup = Tabs.Visuals:AddLeftGroupbox("Main ESP") do
     for _, meta in pairs(MAIN_ESP_META) do
         MainESPGroup:AddToggle(meta.metaName, {
             Text = meta.text,
@@ -1662,7 +1662,7 @@ local ESP_META = {
     }
 }
 
-local ESPGroupBox = Tabs.Visuals:AddLeftGroupbox("躲猫猫透视") do
+local ESPGroupBox = Tabs.Visuals:AddLeftGroupbox("Hide and Seek ESP") do
     for _, meta in pairs(ESP_META) do
         ESPGroupBox:AddToggle(meta.metaName, {
             Text = meta.text,
@@ -1726,19 +1726,19 @@ local ESPGroupBox = Tabs.Visuals:AddLeftGroupbox("躲猫猫透视") do
     end
 end
 
-local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("透视设置") do
+local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("ESP Settings") do
     ESPSettingsGroupBox:AddToggle("ESPHighlight", {
-        Text = "启用高亮",
+        Text = "Enable Highlight",
         Default = true,
     })
 
     ESPSettingsGroupBox:AddToggle("ESPDistance", {
-        Text = "显示距离",
+        Text = "Show Distance",
         Default = true,
     })
 
     ESPSettingsGroupBox:AddSlider("ESPFillTransparency", {
-        Text = "填充透明度",
+        Text = "Fill Transparency",
         Default = 0.75,
         Min = 0,
         Max = 1,
@@ -1746,7 +1746,7 @@ local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("透视设置") do
     })
 
     ESPSettingsGroupBox:AddSlider("ESPOutlineTransparency", {
-        Text = "轮廓透明度",
+        Text = "Outline Transparency",
         Default = 0,
         Min = 0,
         Max = 1,
@@ -1762,14 +1762,14 @@ local ESPSettingsGroupBox = Tabs.Visuals:AddRightGroupbox("透视设置") do
     })
 end
 
-local SelfGroupBox = Tabs.Visuals:AddRightGroupbox("自身设置") do
+local SelfGroupBox = Tabs.Visuals:AddRightGroupbox("Self") do
     SelfGroupBox:AddToggle("FOVToggle", {
-        Text = "视野范围",
+        Text = "FOV",
         Default = false
     })
     SelfGroupBox:AddSlider("FOVSlider", {
-        Text = "视野范围",
-        Default = 60,
+        Text = "FOV",
+        Default = 60, 
         Min = 10,
         Max = 120,
         Rounding = 1
@@ -1778,36 +1778,36 @@ end
 
 local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
     FunGroupBox:AddToggle("InkGameAutowin", {
-        Text = "自动通关（全部）",
+        Text = "Auto Win (All)",
         Default = false
     })
 
     Toggles.InkGameAutowin:OnChanged(function(call)
         if call then
-            Script.Functions.Alert("自动通关已开启！", 3)
+            Script.Functions.Alert("Autowin enabled!", 3)
             task.spawn(function()
-                Script.Functions.EffectsNotification("自动通关已开启！", 5)
+                Script.Functions.EffectsNotification("Autowin enabled!", 5)
             end)
             Script.Functions.HandleAutowin()
         else
-            Script.Functions.Alert("自动通关已关闭！", 3)
+            Script.Functions.Alert("Autowin disabled!", 3)
         end
     end)
 
     FunGroupBox:AddToggle("FlingAuraToggle", {
-        Text = "甩飞光环",
+        Text = "Fling Aura",
         Default = false
     })
-
+    
     FunGroupBox:AddToggle("AntiFlingToggle", {
-        Text = "反甩飞",
+        Text = "Anti Fling",
         Default = false
     })
-
+    
     Toggles.AntiFlingToggle:OnChanged(function(call)
         if call then
             Script.Temp.PauseAntiFling = nil
-            Script.Functions.Alert("反甩飞已开启", 3)
+            Script.Functions.Alert("Anti Fling Enabled", 3)
             Script.Temp.AntiFlingActive = true
             Script.Temp.AntiFlingLoop = task.spawn(function()
                 local lastSafeCFrame = nil
@@ -1843,7 +1843,7 @@ local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
                 end
             end)
         else
-            Script.Functions.Alert("反甩飞已关闭", 3)
+            Script.Functions.Alert("Anti Fling Disabled", 3)
             Script.Temp.AntiFlingActive = false
             if Script.Temp.AntiFlingLoop then
                 task.cancel(Script.Temp.AntiFlingLoop)
@@ -1860,7 +1860,7 @@ local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
         if call then
             local fork = Script.Functions.GetFork()
             if not fork then
-                Script.Functions.Alert("未找到武器！", 3)
+                Script.Functions.Alert("No Weapon found!", 3)
                 Toggles.KillauraInkGame:SetValue(false)
                 return
             end
@@ -1875,17 +1875,17 @@ local FunGroupBox = Tabs.Main:AddLeftGroupbox("YDC HUB / 核心功能") do
     end)
 end
 
-local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("木头人") do
+local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("Red Light / Green Light") do
     GreenLightRedLightGroup:AddToggle("RedLightGodmode", {
-        Text = "无敌模式",
+        Text = "Godmode",
         Default = false
     })
-
+    
     local RLGL_OriginalNamecall
     Toggles.RedLightGodmode:OnChanged(function(enabled)
         if enabled then
             if not hookmetamethod then
-                Script.Functions.Alert("当前执行器不支持此功能 :(")
+                Script.Functions.Alert("Your executor doesn't support this :(")
                 Toggles.RedLightGodMode:SetValue(false)
                 return
             end
@@ -1922,7 +1922,7 @@ local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("木头人") do
                 return RLGL_OriginalNamecall(self, ...)
             end)
             Script.Temp.RLGL_OriginalNamecall = RLGL_OriginalNamecall
-            Script.Functions.Alert("木头人无敌模式已开启", 3)
+            Script.Functions.Alert("Red Light Green Light Godmode Enabled", 3)
         else
             if Script.Temp.RLGL_Connection then
                 pcall(function() Script.Temp.RLGL_Connection:Disconnect() end)
@@ -1932,45 +1932,45 @@ local GreenLightRedLightGroup = Tabs.Main:AddLeftGroupbox("木头人") do
                 hookmetamethod(game, "__namecall", Script.Temp.RLGL_OriginalNamecall)
                 Script.Temp.RLGL_OriginalNamecall = nil
             end
-            Script.Functions.Alert("木头人无敌模式已关闭", 3)
+            Script.Functions.Alert("Red Light Green Light Godmode Disabled", 3)
         end
     end)
-    GreenLightRedLightGroup:AddButton("完成木头人挑战", function()
+    GreenLightRedLightGroup:AddButton("Complete Red Light / Green Light", function()
         if not game.Workspace:FindFirstChild("RedLightGreenLight") then
-            Script.Functions.Alert("游戏未运行")
+            Script.Functions.Alert("Game not running")
             return
         end
         Script.Functions.WinRLGL()
     end)
-    GreenLightRedLightGroup:AddButton("移除受伤行走状态", function()
+    GreenLightRedLightGroup:AddButton("Remove Injured Walking", function()
         if lplr.Character and lplr.Character:FindFirstChild("InjuredWalking") then
             lplr.Character.InjuredWalking:Destroy()
         end
         Script.Functions.BypassRagdoll()
-
+        --Script.Functions.Alert("Soon...Use the Remove Ragdoll Effect button in the meantime", 3)
     end)
 end
 
-local DangolaGameGroup = Tabs.Main:AddLeftGroupbox("椪糖挑战") do
-    DangolaGameGroup:AddButton("完成椪糖挑战", function()
+local DangolaGameGroup = Tabs.Main:AddLeftGroupbox("Dalgona Game") do
+    DangolaGameGroup:AddButton("Complete Dalgona Game", function()
         if not Script.Functions.GetDalgonaRemote() then
-            Script.Functions.Alert("游戏尚未开始")
+            Script.Functions.Alert("Game hasn't started yet")
             return
         end
         Script.Functions.CompleteDalgonaGame()
         Script.Functions.BypassDalgonaGame()
         Script.Functions.FixCamera()
-        Script.Functions.Alert("椪糖挑战已完成！", 2)
-        Script.Functions.Alert("如果摄像机没有自动恢复，请点击“修复摄像机”。", 3)
+        Script.Functions.Alert("Completed Dalgona Game!", 2)
+        Script.Functions.Alert("If the camera doesn't fix itself use the Fix Camera button.", 3)
         task.spawn(function()
-            repeat
+            repeat 
                 task.wait(1)
                 Script.Functions.CheckPlayersVisibility()
             until not Script.Functions.GetDalgonaRemote()
         end)
     end)
     DangolaGameGroup:AddToggle("ImmuneDalgonaGame", {
-        Text = "椪糖免疫",
+        Text = "Immune Dalgona Game",
         Default = false
     })
 end
@@ -1978,7 +1978,7 @@ end
 Toggles.ImmuneDalgonaGame:OnChanged(function(call)
     if call then
         if not hookmetamethod then
-            Script.Functions.Alert("当前执行器不支持此功能 :(", 5)
+            Script.Functions.Alert("Your executor doesn't suport this function :(", 5)
             Toggles.ImmuneDalgonaGame:SetValue(false)
             return
         end
@@ -1993,11 +1993,11 @@ Toggles.ImmuneDalgonaGame:OnChanged(function(call)
                     return nil
                 end
             end
-
+            
             return DalgonaRemoteHook(self, unpack(args))
         end)
         Script.Temp.DalgonaRemoteHook = DalgonaRemoteHook
-        Script.Functions.Alert("从现在起，你的糖饼不会碎裂！", 3)
+        Script.Functions.Alert("Your cookie will not break from now on!", 3)
     else
         if not hookmetamethod then return end
         if not Script.Temp.DalgonaRemoteHook then return end
@@ -2005,20 +2005,20 @@ Toggles.ImmuneDalgonaGame:OnChanged(function(call)
     end
 end)
 
-local TugOfWarGroup = Tabs.Main:AddLeftGroupbox("拔河") do
+local TugOfWarGroup = Tabs.Main:AddLeftGroupbox("Tug Of War") do
     TugOfWarGroup:AddToggle("AutoPull", {
-        Text = "自动拔河",
+        Text = "Auto Pull",
         Default = false
     })
     TugOfWarGroup:AddToggle("PerfectPull", {
-        Text = "完美拔河",
+        Text = "Perfect Pull",
         Default = true
     })
 end
 
-local MingleGroup = Tabs.Main:AddLeftGroupbox("混合游戏") do
+local MingleGroup = Tabs.Main:AddLeftGroupbox("Mingle") do
     MingleGroup:AddToggle("AutoMingleQTE", {
-        Text = "自动混合游戏",
+        Text = "Auto Mingle",
         Default = false
     })
     local RemoteForQTE
@@ -2052,17 +2052,17 @@ local MingleGroup = Tabs.Main:AddLeftGroupbox("混合游戏") do
     end)
 end
 
-local GlassBridgeGroup = Tabs.Main:AddLeftGroupbox("玻璃桥") do
-    GlassBridgeGroup:AddButton("完成玻璃桥挑战", function()
+local GlassBridgeGroup = Tabs.Main:AddLeftGroupbox("Glass Bridge") do
+    GlassBridgeGroup:AddButton("Complete Glass Bridge Game", function()
         if not workspace:FindFirstChild("GlassBridge") then
-            Script.Functions.Alert("游戏未运行")
+            Script.Functions.Alert("Game not running")
             return
         end
         Script.Functions.WinGlassBridge()
     end)
-    GlassBridgeGroup:AddButton("显示玻璃桥安全路线", function()
+    GlassBridgeGroup:AddButton("Reveal Glass Bridge", function()
         if not workspace:FindFirstChild("GlassBridge") then
-            Script.Functions.Alert("游戏未运行")
+            Script.Functions.Alert("Game not running")
             return
         end
         Script.Functions.RevealGlassBridge()
@@ -2082,25 +2082,25 @@ function Script.Functions.GetHider()
     end
 end
 
-local HideAndSeekGroup = Tabs.Main:AddLeftGroupbox("躲猫猫") do
-    HideAndSeekGroup:AddButton("传送到躲藏者", function()
+local HideAndSeekGroup = Tabs.Main:AddLeftGroupbox("Hide And Seeek") do
+    HideAndSeekGroup:AddButton("Teleport To Hider", function()
         if not lplr.Character then return end
-        if Script.GameState ~= "HideAndSeek" then
-            Script.Functions.Alert("游戏未运行！")
+        if Script.GameState ~= "HideAndSeek" then 
+            Script.Functions.Alert("Game not running!")
             return
         end
         local hider = Script.Functions.GetHider()
         if not hider then
-            Script.Functions.Alert("未找到躲藏者 :(")
-            return
+            Script.Functions.Alert("No hider found :(")
+            return 
         end
         lplr.Character:PivotTo(hider:GetPrimaryPartCFrame())
     end)
 end
 
-local RebelGroup = Tabs.Main:AddLeftGroupbox("叛乱模式") do
+local RebelGroup = Tabs.Main:AddLeftGroupbox("Rebel") do
     RebelGroup:AddToggle("ExpandGuardHitbox", {
-        Text = "扩大守卫判定范围",
+        Text = "Expand Guard Hitbox",
         Default = false
     })
 
@@ -2177,7 +2177,7 @@ local RebelGroup = Tabs.Main:AddLeftGroupbox("叛乱模式") do
     end)
 end
 
-local InformationGroup = Tabs.Main:AddRightGroupbox("信息") do
+local InformationGroup = Tabs.Main:AddRightGroupbox("Information") do
     InformationGroup:AddLabel("欢迎使用 YDC HUB")
     InformationGroup:AddLabel("墨水游戏脚本 · Version y1.0")
     InformationGroup:AddLabel("")
@@ -2187,7 +2187,7 @@ end
 
 function Script.Functions.CleanTable(tab)
 	local res = {}
-	for i,v in pairs(tab) do
+	for i,v in pairs(tab) do 
         table.insert(res, tostring(i))
     end
 	return res
@@ -2196,7 +2196,7 @@ end
 function Script.Functions.GetEmotesMeta()
     local Animations = ReplicatedStorage:WaitForChild("Animations", 10)
     if not Animations then Script.Functions.Warn("[GetEmotesMeta]: Animations folder timeout!"); return end
-    local Emotes = Animations:WaitForChild("动作", 10)
+    local Emotes = Animations:WaitForChild("Emotes", 10)
     if not Emotes then Script.Functions.Warn("[GetEmotesMeta]: Emotes folder timeout!"); return end
     local res = {}
     for i, v in pairs(Emotes:GetChildren()) do
@@ -2227,7 +2227,7 @@ end
 function Script.Functions.HookEmotesFolder()
     Script.Functions.RefreshEmoteList()
     local Animations = ReplicatedStorage:WaitForChild("Animations")
-    local Emotes = Animations:WaitForChild("动作")
+    local Emotes = Animations:WaitForChild("Emotes")
     Library:GiveSignal(Emotes.ChildAdded:Connect(Script.Functions.RefreshEmoteList))
     Library:GiveSignal(Emotes.ChildRemoved:Connect(Script.Functions.RefreshEmoteList))
 end
@@ -2237,7 +2237,7 @@ function Script.Functions.ValidateEmote(emote : string)
 end
 
 function Script.Functions.PlayEmote(emoteId, emoteObject)
-
+    -- emoteId is AnimationId (string), emoteObject is an Animation instance
     local character = lplr and lplr.Character
     if not character then
         Script.Functions.Alert("[Emote] No character found!", 3)
@@ -2277,69 +2277,69 @@ function Script.Functions.PlayEmote(emoteId, emoteObject)
     end
 end
 
-local MiscGroup = Tabs.Main:AddRightGroupbox("其他 / 复制") do
-    MiscGroup:AddDropdown("EmotesList", {
-        Text = '动作列表',
-        Values = {},
-        AllowNull = true
+local MiscGroup = Tabs.Main:AddRightGroupbox("Misc / Dupe") do
+    MiscGroup:AddDropdown("EmotesList", { 
+        Text = 'Emotes List', 
+        Values = {}, 
+        AllowNull = true 
     })
     task.spawn(Script.Functions.HookEmotesFolder)
-    MiscGroup:AddButton("播放动作", function()
+    MiscGroup:AddButton("Play Emote", function()
         if Options.EmotesList.Value then
             local emoteId = Script.Functions.ValidateEmote(Options.EmotesList.Value)
             if emoteId and emoteId.anim and emoteId.object then
                 Script.Functions.PlayEmote(emoteId.anim, emoteId.object)
             else
-                Script.Functions.Alert("错误！选择的动作无效")
+                Script.Functions.Alert("Error! Invalid emote selected")
                 Options.EmoteList:SetValue(nil)
                 Script.Functions.RefreshEmoteList()
             end
         else
-            Script.Functions.Alert("未选择动作！", 3)
+            Script.Functions.Alert("No Emote Selected!", 3)
         end
     end)
-    MiscGroup:AddButton("停止动作", function()
+    MiscGroup:AddButton("Stop Emoting", function()
         if Script.Temp.EmoteTrack and typeof(Script.Temp.EmoteTrack) == "Instance" and Script.Temp.EmoteTrack:IsA("AnimationTrack") then
             pcall(function() Script.Temp.EmoteTrack:Stop() end)
             Script.Temp.EmoteTrack = nil
         end
     end)
-
+    
     MiscGroup:AddDivider()
 
     MiscGroup:AddToggle("AntiRagdoll", {
-        Text = "防布娃娃 + 防眩晕",
+        Text = "Anti Ragdoll + No Stun",
         Default = false
     })
 
-    MiscGroup:AddButton("移除布娃娃效果", Script.Functions.BypassRagdoll)
+    MiscGroup:AddButton("Remove Ragdoll Effect", Script.Functions.BypassRagdoll)
 
     MiscGroup:AddDivider()
     MiscGroup:AddToggle("SpectateModeToggler", {
-        Text = "启用观战模式",
+        Text = "Enable Spectator Mode",
         Default = false
     })
     Toggles.SpectateModeToggler:OnChanged(function(call)
         workspace.Values.CanSpectateIfWonGame.Value = call
     end)
     MiscGroup:AddDivider()
-    MiscGroup:AddButton("修复摄像机", Script.Functions.FixCamera)
-    MiscGroup:AddButton("跳过过场动画", Script.Functions.FixCamera)
-
-    MiscGroup:AddButton("传送到安全位置", function()
+    MiscGroup:AddButton("Fix Camera", Script.Functions.FixCamera)
+    MiscGroup:AddButton("Skip Cutscene", Script.Functions.FixCamera)
+    --MiscGroup:AddDivider()
+    MiscGroup:AddButton("Teleport To Safe Place", function()
         if not lplr.Character then
-            Script.Functions.Alert("未找到角色")
+            Script.Functions.Alert("No character found")
             return
         end
         Script.Functions.TeleportSafe()
     end)
 
-    MiscGroup:AddButton("修复玩家可见性", Script.Functions.CheckPlayersVisibility)
+    MiscGroup:AddButton("Fix Players Visibility", Script.Functions.CheckPlayersVisibility)
 end
 
 Toggles.AntiRagdoll:OnChanged(function()
     if call then
-        Script.Functions.Alert("防布娃娃 + 防眩晕已开启", 3)
+        Script.Functions.Alert("Anti Ragdoll + No Stun Enabled", 3)
         Script.Functions.BypassRagdoll()
         task.spawn(function()
             repeat
@@ -2348,7 +2348,7 @@ Toggles.AntiRagdoll:OnChanged(function()
             until not Toggles.AntiRagdoll.Value or Library.Unloaded
         end)
     else
-        Script.Functions.Alert("防布娃娃 + 防眩晕已关闭", 3)
+        Script.Functions.Alert("Anti Ragdoll + No Stun Disabled", 3)
     end
 end)
 
@@ -2362,7 +2362,7 @@ Toggles.FOVToggle:OnChanged(function(call)
     if call then
         Script.Temp.OldFOV = camera and camera.FieldOfView or 60
         task.spawn(function()
-            repeat
+            repeat 
                 if camera then
                     camera.FieldOfView = Options.FOVSlider.Value
                 end
@@ -2374,50 +2374,50 @@ end)
 
 local PlayerGroupBox = Tabs.Main:AddLeftGroupbox("Player") do
     PlayerGroupBox:AddSlider("SpeedSlider", {
-        Text = "行走速度",
+        Text = "Walk Speed",
         Default = 16,
         Min = 0,
         Max = 300,
         Rounding = 1
     })
-
+    
     PlayerGroupBox:AddToggle("SpeedToggle", {
-        Text = "移动速度",
+        Text = "Speed",
         Default = false
     }):AddKeyPicker("SpeedKey", {
         Mode = "Toggle",
         Default = "C",
-        Text = "移动速度",
+        Text = "Speed",
         SyncToggleState = true
     })
 
-    PlayerGroupBox:AddToggle("穿墙", {
-        Text = "穿墙",
+    PlayerGroupBox:AddToggle("Noclip", {
+        Text = "Noclip",
         Default = false
     }):AddKeyPicker("NoclipKey", {
         Mode = "Toggle",
         Default = "N",
-        Text = "穿墙",
+        Text = "Noclip",
         SyncToggleState = true
     })
 
     PlayerGroupBox:AddToggle("InfiniteJump", {
-        Text = "无限跳跃",
+        Text = "Infinite Jump",
         Default = false
     })
 
-    PlayerGroupBox:AddToggle("飞行", {
-        Text = "飞行",
+    PlayerGroupBox:AddToggle("Fly", {
+        Text = "Fly",
         Default = false
-    })
+    })--[[:AddKeyPicker("FlyKey", {
         Mode = "Toggle",
         Default = "F",
-        Text = "飞行",
+        Text = "Fly",
         SyncToggleState = true
-    })
-
+    })--]]
+    
     PlayerGroupBox:AddSlider("FlySpeed", {
-        Text = "飞行速度",
+        Text = "Fly Speed",
         Default = 20,
         Min = 10,
         Max = 300,
@@ -2434,7 +2434,7 @@ function Script.Functions.HookShittyAntiFlingDetection()
             Script.Temp.MainScriptHook:Disconnect()
         end)
     end
-    local Main = lplr.Character:WaitForChild("主要功能")
+    local Main = lplr.Character:WaitForChild("Main")
     if Main.Enabled then
         Script.Functions.Alert("Patched the Ink Game shitty Anti Fling :omegalul:", 1)
     end
@@ -2458,7 +2458,7 @@ function Script.Functions.RevertAntiFlingDetection()
         end)
     end
     if not lplr.Character then return end
-    local Main = lplr.Character:WaitForChild("主要功能")
+    local Main = lplr.Character:WaitForChild("Main")
     Main.Enabled = true
     Main.Disabled = false
 end
@@ -2480,7 +2480,7 @@ Toggles.FlingAuraToggle:OnChanged(function(enabled)
     end
 
     if enabled then
-        Script.Functions.Alert("甩飞光环已开启", 3)
+        Script.Functions.Alert("Fling Aura Enabled", 3)
         Script.Temp.FlingAuraActive = true
         Script.Functions.HookShittyAntiFlingDetection()
         setNoclip(true)
@@ -2514,7 +2514,7 @@ Toggles.FlingAuraToggle:OnChanged(function(enabled)
             end
         end)
     else
-        Script.Functions.Alert("甩飞光环已关闭", 3)
+        Script.Functions.Alert("Fling Aura Disabled", 3)
         Script.Functions.RevertAntiFlingDetection()
         stopFlingAura()
     end
@@ -2525,7 +2525,7 @@ Options.FlySpeed:SetVisible(false)
 
 Toggles.Noclip:OnChanged(function(call)
     if call then
-        Script.Functions.Alert("穿墙已开启", 3)
+        Script.Functions.Alert("Noclip Enabled", 3)
         local function NoclipLoop()
             if lplr.Character ~= nil then
                 for _, child in pairs(lplr.Character:GetDescendants()) do
@@ -2536,13 +2536,13 @@ Toggles.Noclip:OnChanged(function(call)
             end
         end
         task.spawn(function()
-            repeat
+            repeat 
                 RunService.Heartbeat:Wait()
                 NoclipLoop()
             until not Toggles.Noclip.Value or Library.Unloaded
         end)
     else
-        Script.Functions.Alert("穿墙已关闭", 3)
+        Script.Functions.Alert("Noclip Disabled", 3)
         if lplr.Character ~= nil then
             for _, child in pairs(lplr.Character:GetDescendants()) do
                 if child:IsA("BasePart") and child.CanCollide == false then
@@ -2562,7 +2562,7 @@ end)
 
 Toggles.SpeedToggle:OnChanged(function(call)
     if call then
-        Script.Functions.Alert("速度功能已开启", 3)
+        Script.Functions.Alert("Speed Enabled", 3)
         Script.Temp.OldSpeed = lplr.Character.Humanoid.WalkSpeed
         task.spawn(function()
             repeat
@@ -2577,10 +2577,10 @@ Toggles.SpeedToggle:OnChanged(function(call)
             until not Toggles.SpeedToggle.Value or Library.Unloaded
         end)
     else
-        Script.Functions.Alert("速度功能已关闭", 3)
+        Script.Functions.Alert("Speed Disabled", 3)
         lplr.Character.Humanoid.WalkSpeed = Script.Temp.OldSpeed or 23
     end
-end)
+end)  
 
 local controlModule
 
@@ -2602,22 +2602,22 @@ Toggles.Fly:OnChanged(function(value)
 
     if value then
         controlModule = controlModule or Script.Functions.SafeRequire(lplr:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-        Script.Connections["飞行"] = RunService.RenderStepped:Connect(function()
+        Script.Connections["Fly"] = RunService.RenderStepped:Connect(function()
             local moveVector = controlModule:GetMoveVector()
             local velocity = -((camera.CFrame.LookVector * moveVector.Z) - (camera.CFrame.RightVector * moveVector.X)) * Options.FlySpeed.Value
 
             Script.Temp.FlyBody.Velocity = velocity
         end)
     else
-        if Script.Connections["飞行"] then
-            Script.Connections["飞行"]:Disconnect()
+        if Script.Connections["Fly"] then
+            Script.Connections["Fly"]:Disconnect()
         end
     end
 end)
 
-local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
+local SecurityGroupBox = Tabs.Main:AddRightGroupbox("Security") do
     SecurityGroupBox:AddToggle("AntiAfk", {
-        Text = "防挂机",
+        Text = "Anti AFK",
         Default = true
     })
     Toggles.AntiAfk:OnChanged(function(call)
@@ -2636,7 +2636,7 @@ local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
         end
     end)
     SecurityGroupBox:AddToggle("StaffDetector", {
-        Text = "员工检测",
+        Text = "Anti-Admin",
         Default = true
     })
     Toggles.StaffDetector:OnChanged(function(call)
@@ -2693,13 +2693,13 @@ local SecurityGroupBox = Tabs.Main:AddRightGroupbox("安全") do
     end)
 end
 
-local PerformanceGroupBox = Tabs.Main:AddRightGroupbox("性能优化") do
+local PerformanceGroupBox = Tabs.Main:AddRightGroupbox("Performance") do
     PerformanceGroupBox:AddToggle("LowGFX", {
-        Text = "低画质",
+        Text = "Low GFX",
         Default = false
     })
     PerformanceGroupBox:AddToggle("DisableEffects", {
-        Text = "关闭特效",
+        Text = "Disable Effects",
         Default = false
     })
     Toggles.DisableEffects:OnChanged(function(call)
@@ -2719,7 +2719,7 @@ local PerformanceGroupBox = Tabs.Main:AddRightGroupbox("性能优化") do
             end
         end
     end)
-    PerformanceGroupBox:AddButton("清除特效缓存", function()
+    PerformanceGroupBox:AddButton("Clear Effects Cache", function()
         if workspace:FindFirstChild("Effects") then
             workspace.Effects:ClearAllChildren()
         end
@@ -2764,9 +2764,9 @@ States = {
         task.spawn(function()
             repeat
                 Script.Functions.WinRLGL()
-
+                --Script.Functions.Alert("Teleporting to safe place in 5 seconds to prevent getting pushed out")
                 task.wait(5)
-
+                --Script.Functions.TeleportSafe()
             until not call or not Toggles.InkGameAutowin.Value or Script.GameState ~= "RedLightGreenLight"
         end)
         if not Toggles.AntiFlingToggle.Value then
@@ -2778,14 +2778,14 @@ States = {
                 Toggles.AntiFlingToggle:SetValue(false)
             end
         end
-
+        --[[if not Toggles.RedLightGodmode.Value then
             Toggles.RedLightGodmode:SetValue(true)
         end
         return function()
             if Toggles.RedLightGodmode.Value then
                 Toggles.RedLightGodmode:SetValue(false)
             end
-        end
+        end--]]
     end,
     Mingle = function()
         if not Toggles.AutoMingleQTE.Value then
@@ -2911,29 +2911,29 @@ Library:OnUnload(function()
     shared.YDC_InkGame_Library = nil
 end)
 
-local MenuGroup = Tabs["界面设置"]:AddLeftGroupbox("菜单")
-local CreditsGroup = Tabs["界面设置"]:AddRightGroupbox("Credits")
+local MenuGroup = Tabs["UI Settings"]:AddLeftGroupbox("Menu")
+local CreditsGroup = Tabs["UI Settings"]:AddRightGroupbox("Credits")
 
-MenuGroup:AddToggle("KeybindMenuOpen", { Default = false, Text = "打开按键菜单", Callback = function(value) Library.KeybindFrame.Visible = value end})
-MenuGroup:AddToggle("ShowCustomCursor", {Text = "自定义鼠标", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end})
+MenuGroup:AddToggle("KeybindMenuOpen", { Default = false, Text = "Open Keybind Menu", Callback = function(value) Library.KeybindFrame.Visible = value end})
+MenuGroup:AddToggle("ShowCustomCursor", {Text = "Custom Cursor", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end})
 MenuGroup:AddDivider()
-MenuGroup:AddLabel("菜单快捷键"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = false, Text = "菜单快捷键" })
+MenuGroup:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = false, Text = "Menu keybind" })
 MenuGroup:AddLabel("YDC HUB · y1.0")
 MenuGroup:AddButton("Unload", function() Library:Unload() end)
 
 CreditsGroup:AddLabel("YDC HUB")
 CreditsGroup:AddLabel("墨水游戏脚本")
-CreditsGroup:AddLabel("YDC HUB 界面 - WindUI")
+CreditsGroup:AddLabel("YDC HUB UI - WindUI")
 CreditsGroup:AddLabel("版本：y1.0")
 CreditsGroup:AddLabel("界面：WindUI")
-CreditsGroup:AddLabel("YDC HUB 团队")
+CreditsGroup:AddLabel("YDC HUB Team")
 
 Library.ToggleKeybind = Options.MenuKeybind
 
 Toggles.KeybindMenuOpen:OnChanged(function(call)
     if call then
         if Services.UserInputService.TouchEnabled and not Services.UserInputService.KeyboardEnabled and not Services.UserInputService.MouseEnabled then
-            Script.Functions.Alert("移动设备不支持按键菜单", 1.5)
+            Script.Functions.Alert("Keybind Menu Disabled on mobile", 1.5)
             Toggles.KeybindMenuOpen:SetValue(false)
         end
     end
@@ -2945,13 +2945,13 @@ SaveManager:SetLibrary(Library)
 SaveManager:IgnoreThemeSettings()
 
 SaveManager:SetIgnoreIndexes({  })
-
+-- "MenuKeybind"
 
 ThemeManager:SetFolder("YDC_HUB_InkGame")
 SaveManager:SetFolder("YDC_HUB_InkGame")
 
-SaveManager:BuildConfigSection(Tabs["界面设置"])
+SaveManager:BuildConfigSection(Tabs["UI Settings"])
 
-ThemeManager:ApplyToTab(Tabs["界面设置"])
+ThemeManager:ApplyToTab(Tabs["UI Settings"])
 
 SaveManager:LoadAutoloadConfig()
