@@ -2762,16 +2762,14 @@ States = {
         if not Toggles.AntiFlingToggle.Value then
             Toggles.AntiFlingToggle:SetValue(true)
         end
+        if not Toggles.RedLightGodmode.Value then
+            Toggles.RedLightGodmode:SetValue(true)
+        end
         return function()
             call = false
             if Toggles.AntiFlingToggle.Value then
                 Toggles.AntiFlingToggle:SetValue(false)
             end
-        end
-
-            Toggles.RedLightGodmode:SetValue(true)
-        end
-        return function()
             if Toggles.RedLightGodmode.Value then
                 Toggles.RedLightGodmode:SetValue(false)
             end
