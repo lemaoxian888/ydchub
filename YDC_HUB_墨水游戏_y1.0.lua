@@ -477,7 +477,7 @@ local function createShortcuts()
         parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
     end
     shortcutGui = Instance.new("ScreenGui")
-    shortcutGui.Name = "YDC_InkGame_Shortcuts"
+    shortcutGui.Name = ""
     shortcutGui.ResetOnSpawn = false
     shortcutGui.DisplayOrder = 1001
     shortcutGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
