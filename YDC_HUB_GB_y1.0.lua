@@ -531,6 +531,8 @@ function Library:Notify(message,duration)
 end
 function Library:GiveSignal(conn) if conn then L.track(conn) end return conn end
 function Library:UpdateColorsUsingRegistry() end
+function Library:Clear() end
+function Library:Destroy() pcall(function() if mainWindow then mainWindow:Destroy() end end) end
 function Library:OnUnload(fn) self._unloadHandlers=self._unloadHandlers or {}; table.insert(self._unloadHandlers,fn) end
 function Library:Unload()
     for _,fn in ipairs(self._unloadHandlers or {}) do pcall(fn) end
@@ -1639,6 +1641,7 @@ mainWindow=WindUI:CreateWindow({
     SideBarWidth=132,ScrollBarEnabled=true,Background=nil,Radius=0
 })
 Window=mainWindow
+Window.SetCompact=function() end
 pcall(function()
     mainWindow:EditOpenButton({Title="YDC HUB · GB",Enabled=true,CornerRadius=UDim.new(0,0),
         StrokeThickness=1,Color=ColorSequence.new(Color3.fromRGB(125,90,255))})
