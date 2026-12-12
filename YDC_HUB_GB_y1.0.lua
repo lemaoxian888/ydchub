@@ -1,4 +1,4 @@
---!native
+
 VERSION = "YDC HUB GB y1.0"
 function New(className, props, parent)
 	local inst = Instance.new(className)
@@ -10,9 +10,9 @@ function New(className, props, parent)
 	end
 	return inst
 end
--- Frame-rate limiter used by the polling loops. The table is captured once:
--- this runs tens of times a second and every getgenv() call was an environment
--- lookup per use.
+
+
+
 __thrT = getgenv()._thrT or {}
 getgenv()._thrT = __thrT
 getgenv()._canRun = function(key, interval)
@@ -64,8 +64,8 @@ function invalidateCache(inst)
 	end
 end
 
--- oth.hook: C-closure targets only, Luau-closure callback only (volt.rs/docs/oth/hook).
--- Luau-closure targets and executors without oth fall back to hookfunction.
+
+
 function isCClosureAny(fn)
 	if type(iscclosure) ~= "function" then
 		return nil
@@ -125,8 +125,8 @@ function unhookAny(target)
 	return false
 end
 
--- UD GUI host: gethui() (CoreGui.RobloxGui) when the executor provides it,
--- PlayerGui otherwise. gethui() may return nil - never parent to nil.
+
+
 function getGuiHost()
 	local host = nil
 	if type(gethui) == "function" then
@@ -242,8 +242,8 @@ pcall(function()
 		end
 	end
 	local TCS = game:GetService("TextChatService")
-	-- Hash-script name rotates per session (observed: 6beedfef..., edf4b03e..., 64188a98...);
-	-- content verified unchanged 2026-12-06. Find by shape, not hardcoded name.
+	
+	
 	local TcsScript = nil
 	do
 		local deadline = os.clock() + 5
@@ -508,7 +508,7 @@ local function fetchSource(urls)
 	end
 	return nil
 end
--- YDC HUB GB: WindUI bootstrap
+
 local _windSource = fetchSource({
     "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua",
     "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/dist/main.lua"
@@ -571,10 +571,10 @@ function L.spawn(fn, ...)
 	return thread
 end
 L._instanceSet = setmetatable({}, { __mode = "k" })
--- Class index alongside the flat set. ClassName is immutable for an instance's
--- lifetime, so this index can never go stale the way a name index would; a
--- lookup for ProximityPrompt visits the prompts instead of every part in the
--- map. Both structures are fed from the same place, so they cannot disagree.
+
+
+
+
 L._byClass = setmetatable({}, { __mode = "k" })
 function indexInstance(inst)
 	L._instanceSet[inst] = true
@@ -609,8 +609,8 @@ end))
 function L.getInstanceSet()
 	return L._instanceSet
 end
--- Instances whose ClassName is exactly `className`. Callers still test their own
--- filters; this only narrows the walk. Returns a shared table: never mutate it.
+
+
 function L.getInstancesOfClass(className)
 	return L._byClass[className]
 end
@@ -846,9 +846,9 @@ L.IndexHooks = {}
 L.IndexStack = {}
 
 
--- Metamethods on game are C closures: prefer oth.hook on the raw metamethod
--- function (volt.rs/docs/oth/hook), fall back to hookmetamethod when oth is
--- absent or the metamethod cannot be resolved/hooked through oth.
+
+
+
 function L.metaHookAvailable()
 	return othLane() ~= nil or type(hookmetamethod) == "function"
 end
@@ -907,9 +907,9 @@ local function metaUnhookAny(obj, field, mode, mmFn, base)
 	end
 	return false
 end
--- Single dispatcher per metamethod: one real hook (oth or hookmetamethod),
--- handler chain walked in memory. Avoids restacking hooks on every
--- install/remove; oth only guarantees the root original after multiple hooks.
+
+
+
 local function makeNamecallDispatcher()
 	local function callAt(i, self, ...)
 		if i < 1 or type(L._namecallBase) ~= "function" then
@@ -1614,7 +1614,7 @@ function L.ZombieWatch.forEach(fn)
 		pcall(fn, m)
 	end
 end
--- Chinese only; no separate loading screen or language picker.
+
 SkinHubLogo=""
 InterfaceLanguage="中文"
 TranslateText=function(value) return tostring(value or "") end
@@ -1636,7 +1636,7 @@ THEME = { Bg = c3rgb(10, 15, 23), Main = c3rgb(23, 34, 48), Accent = c3rgb(214, 
 	Hit = c3rgb(126, 214, 196), Outline = c3rgb(158, 118, 60), Dark = c3rgb(6, 9, 14),
 	Text = c3rgb(240, 244, 250), White = Color3.new(1, 1, 1)
 }
--- Main window follows the YDC HUB 圣奥里 WindUI layout.
+
 mainWindow=WindUI:CreateWindow({
     Title="YDC HUB",Author="YDC Team",Folder="PYHub",
     Size=UDim2.fromOffset(520,390),Transparent=true,Theme="Dark",
@@ -1718,7 +1718,7 @@ local function adaptGroup(tab)
     group.AddButton=function(self,cfg)
         cfg=cfg or {}
         local control=tab:Button({Title=cfg.Text or cfg.Title or "按钮",Description=cfg.Description,Callback=cfg.Func or cfg.Callback or function() end})
-        -- GB legacy buttons may chain :AddSettings() to place related controls below.
+        
         return {
             Control=control,
             AddSettings=function() return group end
@@ -1787,9 +1787,9 @@ do
 			last = nil,
 			runs = 0,
 			interval = 30,
-			-- Resolution is the only part worth caching: GetChildren + Source
-			-- reads + getupvalues. The stack capture itself must be live, or the
-			-- emulator would be measuring a cached answer instead of the client.
+			
+			
+			
 			resolveTtl = 60,
 			resolvedAt = 0,
 			source = nil,
@@ -1965,8 +1965,8 @@ do
 				}
 			end
 
-			-- Keys are pooled. Their metatables only capture `api` and the run
-			-- buffer, so they are rebuilt when a resolve swaps the api out.
+			
+			
 			if Emu.keyA == nil or Emu.keysApi ~= api then
 				Emu.keyA = setmetatable({}, makeMetatable("namecall"))
 				Emu.keyB = setmetatable({}, makeMetatable("direct"))
@@ -1989,12 +1989,12 @@ do
 			local a = sliceFromAnchor(built.namecall)
 			local b = sliceFromAnchor(built.direct)
 
-			-- The two call styles only agree up to the method frame. `:` namecall
-			-- cannot name its method frame (reads ""), `.` names it ("FireServer"),
-			-- and every frame past that is caller plumbing that legitimately differs
-			-- between the styles. Comparing past it measures the engine, not the
-			-- client, so the verdict is the shared prefix: the frames a hook would
-			-- have to sit on to fake the handshake.
+			
+			
+			
+			
+			
+			
 			local method = 3
 			if b then
 				for i = 1, LEVELS do
@@ -16508,8 +16508,8 @@ do
 		if T.pred.running then
 			T.predRender()
 		end
-		-- Hoisted: workspace.CurrentCamera is a property read through the service
-		-- proxy, and it was being re-read once per candidate, per frame.
+		
+		
 		local cam = workspace.CurrentCamera
 		for root in T.candidates do
 			if not root.Parent or T.isCarried(root) or (cam and root:IsDescendantOf(cam)) then
@@ -19239,8 +19239,8 @@ end
 L.runnerGuard = { enabled = false, hideLabel = false,
 	conn = nil, steppedConn = nil, eyeRange = 15, eyeSpeed = 5,
 	guards = {}, labelName = "RunnerGuardTag",
-	-- The scan is a tree walk over the whole Zombies folder; at 60 Hz it was
-	-- competing with the frame it needs to react in.
+	
+	
 	scanInterval = 0.1, nextScan = 0 }
 
 function L.runnerGuard.resolveAgent(z)
@@ -19294,9 +19294,9 @@ function L.runnerGuard.bindWatch(g, agent, hum)
 	g.wsHum = nil
 	if not hum then return end
 	g.wsHum = hum
-	-- Owned by the guard and disconnected in releaseGuard. Routing it through
-	-- L.track appended a dead connection to the unload list on every rebind,
-	-- which was every scan tick for every guarded zombie.
+	
+	
+	
 	g.wsConn = hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
 		local cur = L.runnerGuard.guards[g.model]
 		if not L.runnerGuard.enabled or cur ~= g or g.targetSpeed == nil then return end
@@ -19311,8 +19311,8 @@ function L.runnerGuard.groupParams(kind)
 end
 
 function L.runnerGuard.ensureLabel(g)
-	-- Runs on every scan tick, so rebuild only when the tag is actually gone.
-	-- This used to destroy and recreate a BillboardGui per zombie per frame.
+	
+	
 	if g.bill and g.bill.Parent then return end
 	g.bill = nil
 	g.label = nil
@@ -19375,9 +19375,9 @@ function L.runnerGuard.releaseGuard(g)
 	g.targetSpeed = nil
 	local hum = L.runnerGuard.findHum(g.agent) or g.hum
 	if hum and hum.Parent then
-		-- Only undo our own clamp. If the game has since moved the zombie to its
-		-- own speed (confused / retargeted), writing the captured value back
-		-- stalls it at a stale speed and the next guard has to fight it.
+		
+		
+		
 		if clamped == nil or hum.WalkSpeed == clamped then
 			pcall(function() hum.WalkSpeed = g.origSpeed ~= nil and g.origSpeed or 16 end)
 		end
@@ -19445,9 +19445,9 @@ function L.runnerGuard.apply()
 		return
 	end
 	local active = {}
-	-- The proxy model and its Orig both resolve to the same agent; guarding
-	-- both captured the already-clamped speed as origSpeed and made the release
-	-- restore the wrong value.
+	
+	
+	
 	local seenAgents = {}
 
 	local function consider(z)
@@ -26297,7 +26297,7 @@ pcall(function()
 			end
 			if url ~= "" then
 				pcall(function()
-					-- Background image application disabled in YDC HUB GB
+					
 				end)
 			end
 		end
@@ -26949,7 +26949,7 @@ for idx, toggle in Toggles do
 		end
 	end
 end
--- YDC HUB GB configurable floating quick-access panel
+
 pcall(function()
 	local Players=game:GetService("Players")
 	local UIS=game:GetService("UserInputService")
