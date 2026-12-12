@@ -482,7 +482,7 @@ pcall(function()
 	end
 	getgenv().SkinHubInstance = nil
 	if hadPrev or removedGui then
-		cloneref(game:GetService("StarterGui")):SetCore("SendNotification", { Title = "Skin HUB",
+		cloneref(game:GetService("StarterGui")):SetCore("SendNotification", { Title = "YDC HUB",
 			Text = "\u{5DF2}\u{68C0}\u{6D4B}\u{5230}\u{91CD}\u{590D}\u{6267}\u{884C}, \u{65E7}\u{7EBF}\u{7A0B}\u{4E0E}\u{5B9E}\u{4F8B}\u{5DF2}\u{5F3A}\u{5236}\u{6E05}\u{7406}",
 			Duration = 3
 		})
@@ -508,27 +508,40 @@ local function fetchSource(urls)
 	end
 	return nil
 end
-local _libSrc = fetchSource({
-	"https://raw.githubusercontent.com/deividcomsono/Obsidian/main/Library.lua",
-	"https://cdn.jsdelivr.net/gh/deividcomsono/Obsidian@main/Library.lua",
-	"https://raw.githack.com/deividcomsono/Obsidian/main/Library.lua",
+-- YDC HUB GB: WindUI bootstrap
+local _windSource = fetchSource({
+    "https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/dist/main.lua",
+    "https://cdn.jsdelivr.net/gh/Footagesus/WindUI@main/dist/main.lua"
 })
-Library = loadstring(_libSrc)()
-L.sharedSet("SkinHubInstance", Library)
-local _themeSrc = fetchSource({
-	"https://raw.githubusercontent.com/deividcomsono/Obsidian/main/addons/ThemeManager.lua",
-	"https://cdn.jsdelivr.net/gh/deividcomsono/Obsidian@main/addons/ThemeManager.lua",
-	"https://raw.githack.com/deividcomsono/Obsidian/main/addons/ThemeManager.lua",
-})
-ThemeManager = loadstring(_themeSrc)()
-local _saveSrc = fetchSource({
-	"https://raw.githubusercontent.com/deividcomsono/Obsidian/main/addons/SaveManager.lua",
-	"https://cdn.jsdelivr.net/gh/deividcomsono/Obsidian@main/addons/SaveManager.lua",
-	"https://raw.githack.com/deividcomsono/Obsidian/main/addons/SaveManager.lua",
-})
-SaveManager = loadstring(_saveSrc)()
-Options = Library.Options
-Toggles = Library.Toggles
+if not _windSource then error("YDC HUB: WindUI 加载失败") end
+WindUI = loadstring(_windSource)()
+if not WindUI then error("YDC HUB: WindUI 初始化失败") end
+Options, Toggles = {}, {}
+Library = {
+    Options = Options, Toggles = Toggles, KeybindToggles = {},
+    Scheme = {BackgroundColor=Color3.fromRGB(10,10,14),MainColor=Color3.fromRGB(20,20,26),
+    AccentColor=Color3.fromRGB(125,90,255),OutlineColor=Color3.fromRGB(65,65,78),
+    TextColor=Color3.fromRGB(245,245,250),FontColor=Color3.fromRGB(245,245,250),
+    RedColor=Color3.fromRGB(255,80,80),DestructiveColor=Color3.fromRGB(220,38,38),
+    DarkColor=Color3.fromRGB(8,8,12),WhiteColor=Color3.new(1,1,1),BackgroundImage=""}
+}
+L.sharedSet("SkinHubInstance",Library)
+function Library:Notify(message,duration)
+    pcall(function() if WindUI.Notify then WindUI:Notify({Title="YDC HUB",Content=tostring(message),Duration=duration or 3}) end end)
+end
+function Library:GiveSignal(conn) if conn then L.track(conn) end return conn end
+function Library:UpdateColorsUsingRegistry() end
+function Library:OnUnload(fn) self._unloadHandlers=self._unloadHandlers or {}; table.insert(self._unloadHandlers,fn) end
+function Library:Unload()
+    for _,fn in ipairs(self._unloadHandlers or {}) do pcall(fn) end
+    pcall(function() if mainWindow then mainWindow:Destroy() end end)
+end
+Library.ImageManager={GetAsset=function() return "" end,AddAsset=function() end}
+Library.ScreenGui=nil
+Library.Window={MainFrame=nil}
+Library.KeybindFrame=nil
+Library.KeybindToggles={}
+Library.ToggleKeybind=nil
 
 function FeatureSlider(Group, FeatureId, Idx, Info)
 	local Feature = Toggles[FeatureId]
@@ -1599,1496 +1612,117 @@ function L.ZombieWatch.forEach(fn)
 		pcall(fn, m)
 	end
 end
-SkinHubLogo = "fish"
-pcall(function()
-	local ImageManager = Library.ImageManager
-	if not ImageManager then
-		return
-	end
-	if not ImageManager.GetAsset("SkinHubLogo") then
-		ImageManager.AddAsset("SkinHubLogo", 0, "https://raw.githubusercontent.com/Zephyrastic/sepweqeq/main/UI_image.png")
-	end
-	SkinHubLogo = ImageManager.GetAsset("SkinHubLogo") or SkinHubLogo
-end)
-__LoadTotal = 100
-Loading = Library:CreateLoading({ Title = "YDC HUB · GB y1.0", Icon = SkinHubLogo, IconSize = UDim2.fromOffset(40, 40), CurrentStep = 0,
-	TotalSteps = __LoadTotal, ShowSidebar = false, AlwaysOnTop = true, WindowWidth = 460,
-	WindowHeight = 220, ContentWidth = 460
-})
-Loading:SetMessage("Skin HUB " .. VERSION)
-Loading:SetDescription("\u{6B63}\u{5728}\u{521D}\u{59CB}\u{5316}...")
-Loading:SetCurrentStep(0)
-LOADING_TEXT_WHITE = Color3.fromRGB(255, 255, 255)
-function __StyleLoadingDesc()
-	local loadingRef = Loading and Loading.ScreenGui
-	local sg = loadingRef
-	if not loadingRef then
-		return
-	end
-	local function style(inst)
-		if inst:IsA("TextLabel") then
-			pcall(function()
-				inst.TextColor3 = LOADING_TEXT_WHITE
-				inst.TextStrokeTransparency = 0.4
-				inst.TextStrokeColor3 = Color3.fromRGB(15, 15, 20)
-			end)
-		end
-	end
-	for _, inst in sg:GetDescendants() do
-		style(inst)
-	end
-	if not sg:GetAttribute("SkinHubDescHook") then
-		sg:SetAttribute("SkinHubDescHook", true)
-		L.track(sg.DescendantAdded:Connect(function(inst)
-			task.defer(function()
-				style(inst)
-			end)
-		end))
-	end
+-- Chinese only; no separate loading screen or language picker.
+SkinHubLogo=""
+InterfaceLanguage="中文"
+L.bootLanguage="中文"
+L.bootLanguagePicked=true
+L.bootLanguageGui=nil
+__FinishLoading=function() end
+function  L.bootLanguageGui=nil end
+function L.stopLoadingGradients()
+    if L._loadingGradientConn then pcall(function() L._loadingGradientConn:Disconnect() end) end
+    L._loadingGradientConn=nil
+    L._loadingGradients={}
 end
-task.defer(function()
-	pcall(__StyleLoadingDesc)
-end)
-L.bootLanguage = "\u{4E2D}\u{6587}"
-L.bootLanguagePicked = true
-L.bootLanguageGui = nil
-__FinishLoading = nil
-SetInterfaceLanguage = nil
-function L.destroyBootLanguagePicker()
-	L.bootLanguageGui = nil
-end
-do
-	local ACCENT = c3rgb(225, 225, 232)
-	local MAIN = c3rgb(24, 24, 29)
-	local BG = c3rgb(11, 11, 14)
-	local OUTL = c3rgb(42, 42, 50)
-	local WHITE = Color3.new(1, 1, 1)
-	local DESIRED_FONT = Font.fromEnum(Enum.Font.SciFi)
-	local root = Loading.ScreenGui
-	L._loadingGradients = {}
-	function L.registerLoadingGradient(obj, gradient, speed)
-		if not L._loadingGradientConn then
-			L._loadingGradientConn = L.track(RunService.RenderStepped:Connect(function()
-				local now = tick_()
-				local list = L._loadingGradients
-				for i = #list, 1, -1 do
-					local entry = list[i]
-					if entry.obj and entry.obj.Parent and entry.gradient and entry.gradient.Parent then
-						entry.gradient.Rotation = (now - entry.t0) * entry.speed % 360
-					else
-						table.remove(list, i)
-					end
-				end
+Loading=setmetatable({}, {__index=function() return function() end end})
 
-
-				if #list == 0 and L._loadingGradientConn then
-					pcall(function()
-						L._loadingGradientConn:Disconnect()
-					end)
-					L._loadingGradientConn = nil
-				end
-			end))
-		end
-		L._loadingGradients[#L._loadingGradients + 1] = { obj = obj, gradient = gradient, t0 = tick_(), speed = speed }
-	end
-	function L.stopLoadingGradients()
-		if L._loadingGradientConn then
-			pcall(function()
-				L._loadingGradientConn:Disconnect()
-			end)
-			L._loadingGradientConn = nil
-		end
-		L._loadingGradients = {}
-	end
-	local function applyStyle(inst)
-		if inst:IsA("Frame") then
-			local c = inst.BackgroundColor3
-			if c == Color3.fromRGB(15, 15, 15) then
-				inst.BackgroundColor3 = BG
-			elseif c == Color3.fromRGB(25, 25, 25) then
-				inst.BackgroundColor3 = MAIN
-			elseif c == Color3.fromRGB(125, 85, 255) then
-				inst.BackgroundColor3 = ACCENT
-			end
-			if inst.BackgroundColor3 == ACCENT and inst.Size.Y.Offset <= 20 then
-				local g = inst:FindFirstChildOfClass("UIGradient")
-				if not g then
-					g = Instance.new("UIGradient")
-					g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c3rgb(214, 64, 72)),
-						ColorSequenceKeypoint.new(0.5, c3rgb(255, 240, 220)),
-						ColorSequenceKeypoint.new(1, c3rgb(214, 64, 72))
-					})
-					g.Rotation = 0
-					g.Parent = inst
-					L.registerLoadingGradient(inst, g, 90)
-				end
-			end
-		elseif inst:IsA("ImageLabel") then
-			if not (inst.Size.X.Offset >= 36) then
-				inst.ImageColor3 = ACCENT
-			end
-		elseif inst:IsA("UIStroke") then
-			inst.Color = OUTL
-		elseif inst:IsA("TextLabel") then
-			inst.TextColor3 = WHITE
-			inst.TextStrokeTransparency = 0.4
-			inst.TextStrokeColor3 = c3rgb(15, 15, 20)
-			if not inst:GetAttribute("SkinHubFontGuard") then
-				inst:SetAttribute("SkinHubFontGuard", true)
-				local applying = false
-				L.track(inst:GetPropertyChangedSignal("FontFace"):Connect(function()
-					if applying then
-						return
-					end
-					if inst.FontFace ~= DESIRED_FONT then
-						applying = true
-						inst.FontFace = DESIRED_FONT
-						applying = false
-					end
-				end))
-			end
-			if inst.FontFace ~= DESIRED_FONT then
-				inst.FontFace = DESIRED_FONT
-			end
-			if inst.Text == "Skin HUB " .. VERSION and not inst:GetAttribute("SkinHubTitleFX") then
-				inst:SetAttribute("SkinHubTitleFX", true)
-				local grad = Instance.new("UIGradient")
-				grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c3rgb(214, 64, 72)),
-					ColorSequenceKeypoint.new(0.35, c3rgb(255, 240, 220)),
-					ColorSequenceKeypoint.new(0.65, c3rgb(224, 178, 96)),
-					ColorSequenceKeypoint.new(1, c3rgb(214, 64, 72))
-				})
-				grad.Parent = inst
-				L.registerLoadingGradient(inst, grad, 60)
-			end
-		end
-	end
-	for _, d in root:GetDescendants() do
-		pcall(applyStyle, d)
-	end
-	L.track(root.DescendantAdded:Connect(function(d)
-		task.defer(function()
-			pcall(applyStyle, d)
-		end)
-	end))
-	task.defer(function()
-		for _, d in root:GetDescendants() do
-			if d:IsA("Frame") and d.Size.X.Offset >= 400 and d.Size.Y.Offset >= 180 then
-				local s = d:FindFirstChildOfClass("UIStroke")
-				if s then
-					s.Color = ACCENT
-					s.Thickness = 1.5
-					s.Transparency = 0.4
-					task.spawn(function()
-						while d and d.Parent do
-							local breath = (math.sin(tick_() * 1.8) + 1) * 0.5
-							s.Transparency = 0.25 + breath * 0.35
-							task.wait(0.05)
-						end
-					end)
-				end
-				break
-			end
-		end
-	end)
-end
-__loadProgress = 0
-__loadTarget = 90
-__loadStop = false
-__finishStarted = false
-L.profileInfo = { userId = 0, userName = "", displayName = "", executor = "Unknown", gameName = "Unknown",
-	playerCount = 0, maxPlayers = 0, ping = 0, avatarUrl = "", avatarReady = false
-}
-function fetchWithTimeout(timeout, fn)
-	local done = false
-	local result
-	task.spawn(function()
-		local ok, res = pcall(fn)
-		if ok then
-			result = res
-		end
-		done = true
-	end)
-	local t0 = tick_()
-	while not done and tick_() - t0 < timeout do
-		task.wait(0.05)
-	end
-	return result
-end
-function L.profileSnapshot()
-	pcall(function()
-		L.profileInfo.userId = LocalPlayer.UserId
-		L.profileInfo.userName = LocalPlayer.Name
-		pcall(function()
-			L.profileInfo.displayName = LocalPlayer.DisplayName
-		end)
-		L.profileInfo.playerCount = #Players:GetPlayers()
-		pcall(function()
-			L.profileInfo.maxPlayers = Players.MaxPlayers
-		end)
-	end)
-	pcall(function()
-		local name = SkinHubExecutor
-		if type(SkinHubExecutor) ~= "string" or name == "" then
-			name = nil
-		end
-		if not name and identifyexecutor then
-			local ok, id = pcall(identifyexecutor)
-			if ok and type(id) == "string" and id ~= "" then
-				name = id
-			end
-		end
-		if type(name) == "string" and name ~= "" then
-			L.profileInfo.executor = name
-		end
-	end)
-end
-function L.profileFetchAvatar()
-	local url = fetchWithTimeout(8, function()
-		return Players:GetUserThumbnailAsync(L.profileInfo.userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-	end)
-	if type(url) == "string" and url ~= "" then
-		L.profileInfo.avatarUrl = url
-	end
-end
-function L.profilePreloadAvatar()
-	if L.profileInfo.avatarUrl == "" then
-		return
-	end
-	local ok = fetchWithTimeout(10, function()
-		local cp = cloneref(game:GetService("ContentProvider"))
-		cp:PreloadAsync({ L.profileInfo.avatarUrl })
-		return true
-	end)
-	if ok then
-		L.profileInfo.avatarReady = true
-	end
-end
-function L.profileFetchGame()
-	local name = fetchWithTimeout(8, function()
-		local info = MarketplaceService:GetProductInfo(game.PlaceId)
-		if info then
-			return info.Name
-		end
-		return nil
-	end)
-	if type(name) == "string" and name ~= "" then
-		L.profileInfo.gameName = name
-	end
-end
-function L.profileFetchLive()
-	pcall(function()
-		L.profileInfo.playerCount = #Players:GetPlayers()
-		if DataPing then
-			local ok, ping = pcall(function()
-				return DataPing:GetValue()
-			end)
-			if ok and ping then
-				L.profileInfo.ping = mathFloor(ping)
-			end
-		end
-	end)
-end
-function L.profileFinalize()
-	if L.profileInfo.userName == "" then
-		pcall(function()
-			L.profileInfo.userName = LocalPlayer.Name
-		end)
-	end
-	if L.profileInfo.userId == 0 then
-		pcall(function()
-			L.profileInfo.userId = LocalPlayer.UserId
-		end)
-	end
-end
-task.spawn(function()
-	local msgList = { { 0, "Skin HUB " .. VERSION, "\u{6B63}\u{5728}\u{542F}\u{52A8}..." },
-		{ 15, "\u{521D}\u{59CB}\u{5316}\u{754C}\u{9762}", "\u{51C6}\u{5907} UI \u{8D44}\u{6E90}..." },
-		{ 35, "\u{52A0}\u{8F7D}\u{6A21}\u{5757}", "\u{89E3}\u{6790}\u{811A}\u{672C}\u{6A21}\u{5757}..." },
-		{ 55, "\u{6784}\u{5EFA}\u{529F}\u{80FD}",
-			"\u{6CE8}\u{518C}\u{81EA}\u{52A8}\u{5316}\u{4EFB}\u{52A1}..."
-		},
-		
-		{ 75, "\u{5E94}\u{7528}\u{4E3B}\u{9898}",
-			"\u{8C03}\u{6574}\u{914D}\u{8272}\u{4E0E}\u{5B57}\u{4F53}..."
-		},
-		 { 85, "\u{6536}\u{5C3E}\u{5DE5}\u{4F5C}", "\u{68C0}\u{67E5}\u{4F9D}\u{8D56}..." }
-	}
-	local function setStage(i)
-		if i <= #msgList then
-			Loading:SetMessage(msgList[i][2])
-			Loading:SetDescription(msgList[i][3])
-			pcall(__StyleLoadingDesc)
-		end
-		__loadProgress = i <= #msgList and msgList[i][1] or __loadTarget
-		if __loadProgress > __loadTarget then
-			__loadProgress = __loadTarget
-		end
-		Loading:SetCurrentStep(__loadProgress)
-	end
-	local stages = { L.profileSnapshot }
-	for i = 1, #stages do
-		if __loadStop then
-			break
-		end
-		setStage(i)
-		pcall(stages[i])
-	end
-	__loadProgress = __loadTarget
-	Loading:SetCurrentStep(90)
-	Loading:SetMessage("\u{6B63}\u{5728}\u{5B8C}\u{6210}\u{52A0}\u{8F7D}")
-	Loading:SetDescription("\u{8BF7}\u{7A0D}\u{5019}...")
-	pcall(__StyleLoadingDesc)
-
-	-- Avatar, thumbnail preload and the place name are three network round
-	-- trips that the hub does not need in order to open. They used to run
-	-- ahead of the language prompt, so the prompt waited on up to 26s of
-	-- timeouts. They run side by side now, behind the UI.
-	task.spawn(function()
-		local fetchAvatar = L.profileFetchAvatar
-		local fetchGame = L.profileFetchGame
-		local preloadAvatar = L.profilePreloadAvatar
-		task.spawn(function()
-			pcall(fetchAvatar)
-			if not __loadStop then
-				pcall(preloadAvatar)
-			end
-		end)
-		task.spawn(function()
-			pcall(fetchGame)
-			pcall(L.profileFetchLive)
-			pcall(L.profileFinalize)
-		end)
-	end)
-end)
-__FinishLoading = function()
-	if __finishStarted then
-		return
-	end
-	__finishStarted = true
-	__loadStop = true
-	L.destroyBootLanguagePicker()
-	local function __applyBootLanguage()
-		if L.bootLanguagePicked and Options and Options.InterfaceLanguage then
-			pcall(function()
-				Options.InterfaceLanguage:SetValue(L.bootLanguage)
-			end)
-			pcall(function()
-				SetInterfaceLanguage(L.bootLanguage)
-			end)
-		end
-	end
-	local function __pumpLoadProgress()
-		task.wait(0.05)
-		Loading:SetMessage("\u{52A0}\u{8F7D}\u{5B8C}\u{6210}")
-		Loading:SetDescription("Loading complete")
-		pcall(__StyleLoadingDesc)
-		-- Fill whatever is left in eight visible steps rather than 2% at a time:
-		-- a late click used to spawn 50 iterations and 1.5s of sleep.
-		while __loadProgress < __LoadTotal do
-			local remaining = __LoadTotal - __loadProgress
-			local step = math.max(1, math.ceil(remaining / 8))
-			__loadProgress = math.min(__loadProgress + step, __LoadTotal)
-			Loading:SetCurrentStep(__loadProgress)
-			task.wait(0.02)
-		end
-		task.wait(0.2)
-	end
-	local function __fadeThroughBlack()
-		local overlayGui = New("ScreenGui", { Name = "", DisplayOrder = 2147483647, IgnoreGuiInset = true, ResetOnSpawn = false })
-		local parented = pcall(function()
-			overlayGui.Parent = getGuiHost()
-		end)
-		if not parented or not overlayGui.Parent then
-			overlayGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-		end
-		invalidateCache(overlayGui)
-		local blackFrame = New("Frame", { BackgroundColor3 = Color3.fromRGB(11, 11, 14), BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 1
-		}, overlayGui)
-		local fadeIn = TweenService:Create(blackFrame, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0 })
-		fadeIn:Play()
-		fadeIn.Completed:Wait()
-		Loading:Continue()
-		local fadeOut = TweenService:Create(blackFrame, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
-		fadeOut:Play()
-		fadeOut.Completed:Wait()
-		overlayGui:Destroy()
-	end
-	local function __notifyLoadComplete()
-		pcall(function()
-			cloneref(game:GetService("StarterGui")):SetCore("SendNotification", { Title = "Skin HUB " .. VERSION,
-				Text = strFormat("\u{5DF2}\u{52A0}\u{8F7D}\u{FF0C}\u{8017}\u{65F6} %.2f \u{79D2}", tick_() - __SkinHubLoadStart),
-				Duration = 5
-			})
-		end)
-	end
-	task.spawn(function()
-		__applyBootLanguage()
-		__pumpLoadProgress()
-		__fadeThroughBlack()
-		__notifyLoadComplete()
-	end)
-end
 THEME = { Bg = c3rgb(10, 15, 23), Main = c3rgb(23, 34, 48), Accent = c3rgb(214, 64, 72),
 	Hit = c3rgb(126, 214, 196), Outline = c3rgb(158, 118, 60), Dark = c3rgb(6, 9, 14),
 	Text = c3rgb(240, 244, 250), White = Color3.new(1, 1, 1)
 }
-Library.Scheme = { BackgroundColor = THEME.Bg, MainColor = THEME.Main, AccentColor = THEME.Accent,
-	OutlineColor = THEME.Outline, TextColor = THEME.Text, FontColor = THEME.Text, Font = Font.fromEnum(Enum.Font.Code), RedColor = c3rgb(255, 80, 80),
-	DestructiveColor = c3rgb(220, 38, 38), DarkColor = THEME.Dark,
-	WhiteColor = THEME.White, BackgroundImage = ""
-}
-Window = Library:CreateWindow({ Title = "Skin HUB " .. VERSION, Footer = "Created by Liuye \u{67F3}\u{53F6}\u{FF3B}Willow leaf\u{FF3D}",
-	NotifySide = "Right", ShowCustomCursor = true, CornerRadius = 6,
-	TabButtonsStyle = { Gap = 6, Padding = 6, CornerRadius = 6, Indicator = true, IndicatorWidth = 2, IndicatorHeight = 20 },
-	Icon = SkinHubLogo, IconSize = UDim2.fromOffset(44, 44),
-	Animations = { ToggleWindow = false, TabSwitch = true, Groupbox = true, Dropdown = true, KeyPicker = true },
-	TabTransitionTime = 0.22, TabSwipeOffset = 26, TabSwipeFrom = "Auto"
+-- Main window follows the YDC HUB 圣奥里 WindUI layout.
+mainWindow=WindUI:CreateWindow({
+    Title="YDC HUB",Author="YDC Team",Folder="PYHub",
+    Size=UDim2.fromOffset(520,390),Transparent=true,Theme="Dark",
+    User={Enabled=false,Callback=function() end,Anonymous=false},
+    SideBarWidth=132,ScrollBarEnabled=true,Background=nil,Radius=0
 })
--- YDC HUB GB background image disabled
--- decorative background image layer removed
-_ok, _err = pcall(function()
-	local RunSvc = cloneref(game:GetService("RunService"))
-	local TweenSvc = cloneref(game:GetService("TweenService"))
-	local c3 = Color3.fromRGB
-	local c3n = Color3.new
-	local CFG = { Accent = THEME.Accent, Accent2 = c3(214, 176, 100), AccentHit = THEME.Hit,
-		Bg = THEME.Bg, Main = THEME.Main, Outline = THEME.Outline, Dark = THEME.Dark,
-		Text = THEME.Text, FlowSpeed = 0.7, GlowOn = 0.12, LiftAmt = 1.025, PressScale = 0.93,
-		Shadow = true, TextStrokes = false
-	}
-	local lib = type(Library) == "table" and Library or getgenv().Library
-	if type(lib) ~= "table" then
-		return
-	end
-	L.sharedSet("SkinHubDisableHighlights", false)
-	local function give(conn)
-		pcall(function()
-			lib:GiveSignal(conn)
-		end)
-		return conn
-	end
-	pcall(function()
-		lib:UpdateColorsUsingRegistry()
-	end)
-	local BEVEL_N = ColorSequence.new({ ColorSequenceKeypoint.new(0, c3n(1, 1, 1)), ColorSequenceKeypoint.new(0.55, c3n(0.95, 0.96, 0.99)),
-		ColorSequenceKeypoint.new(1, c3n(0.62, 0.65, 0.74))
-	})
-	local BEVEL_H = ColorSequence.new({ ColorSequenceKeypoint.new(0, c3n(1, 1, 1)), ColorSequenceKeypoint.new(0.55, c3n(1, 1, 1)),
-		ColorSequenceKeypoint.new(1, c3n(0.8, 0.84, 0.98))
-	})
-	local function addBevel(o)
-		if o:FindFirstChild("SH_Bevel") or o:FindFirstChildOfClass("UIGradient") then
-			return nil
-		end
-		return (New("UIGradient", { Name = "SH_Bevel", Rotation = 90, Color = BEVEL_N }, o))
-	end
-	local g_lastLeave
-	local function addHover(o)
-		if o:GetAttribute("SH_HoverBound") then
-			return
-		end
-		o:SetAttribute("SH_HoverBound", true)
-		local glow = o:FindFirstChild("SH_Glow")
-		if not glow then
-			glow = Instance.new("UIStroke")
-			glow.Name = "SH_Glow"
-			glow.Color = CFG.Accent
-			glow.Thickness = 1
-			glow.Transparency = 1
-			glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			glow.LineJoinMode = Enum.LineJoinMode.Round
-			glow.Parent = o
-		end
-		local us = o:FindFirstChild("SH_Scale")
-		if not us then
-			us = Instance.new("UIScale")
-			us.Name = "SH_Scale"
-			us.Scale = 1
-			us.Parent = o
-		end
-		local bevel = o:FindFirstChild("SH_Bevel")
-		local hoverOn = false
-		local function enter()
-			if L.sharedGet("SkinHubDisableHighlights", "boolean") then
-				return
-			end
-			hoverOn = true
-			glow.Color = CFG.AccentHit
-			TweenSvc:Create(glow, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Transparency = CFG.GlowOn, Thickness = 1.8 }):Play()
-			TweenSvc:Create(us, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Scale = CFG.LiftAmt }):Play()
-			if bevel then
-				bevel.Color = BEVEL_H
-			end
-		end
-		local function leave()
-			hoverOn = false
-			TweenSvc:Create(glow, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Transparency = 1, Thickness = 1 }):Play()
-			TweenSvc:Create(us, TweenInfo.new(0.26, Enum.EasingStyle.Quad), { Scale = 1 }):Play()
-			if bevel then
-				bevel.Color = BEVEL_N
-			end
-			if g_lastLeave == leave then
-				g_lastLeave = nil
-			end
-		end
-		local function instantLeave()
-			hoverOn = false
-			glow.Transparency = 1
-			glow.Thickness = 1
-			glow.Color = CFG.Accent
-			us.Scale = 1
-			if bevel then
-				bevel.Color = BEVEL_N
-			end
-			if g_lastLeave == leave then
-				g_lastLeave = nil
-			end
-		end
-		give(o.MouseEnter:Connect(function()
-			if g_lastLeave and g_lastLeave ~= leave then
-				pcall(g_lastLeave)
-				g_lastLeave = nil
-			end
-			g_lastLeave = instantLeave
-			enter()
-		end))
-		give(o.MouseLeave:Connect(function()
-			leave()
-		end))
-		give(o.MouseButton1Down:Connect(function()
-			if L.sharedGet("SkinHubDisableHighlights", "boolean") then
-				return
-			end
-			glow.Color = CFG.AccentHit
-			TweenSvc:Create(us, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = CFG.PressScale }):Play()
-
-		end))
-		give(o.MouseButton1Up:Connect(function()
-			local hoverOnVal = hoverOn
-			local tweenInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-			if hoverOn then
-				local TweenSvc_v1 = TweenSvc
-				local usVal = us
-				local TweenInfo_v1 = TweenInfo
-				local Enum_v1 = Enum
-				local Enum_v2 = Enum
-				hoverOnVal = CFG.LiftAmt
-			end
-			TweenSvc:Create(us, tweenInfo, { Scale = hoverOnVal or 1 }):Play()
-		end))
-	end
-	local function addTextStroke(o)
-		if o:FindFirstChild("SH_TS") then
-			return
-		end
-		New("UIStroke", { Name = "SH_TS", Color = c3n(0, 0, 0), Thickness = 1, Transparency = 0.72,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-		}, o)
-	end
-	local function decorateLine(o)
-		if o:FindFirstChild("SH_LineFade") or o:FindFirstChildOfClass("UIGradient") then
-			return
-		end
-		local g = Instance.new("UIGradient")
-		g.Name = "SH_LineFade"
-		g.Rotation = 0
-		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.18, 0.15),
-			NumberSequenceKeypoint.new(0.82, 0.15), NumberSequenceKeypoint.new(1, 1)
-		})
-		g.Parent = o
-	end
-	local queue
-	local function styleObject(o)
-		if not o or not o.Parent then
-			return
-		end
-		if not o:IsA("GuiObject") then
-			return
-		end
-		if (o.Name or ""):sub(1, 3) == "SH_" then
-			return
-		end
-		if o:GetAttribute("SH_Done") then
-			return
-		end
-		local size = o.AbsoluteSize
-		if size.X <= 1 or size.Y <= 1 then
-			local t = o:GetAttribute("SH_Try") or 0
-			if t < 6 then
-				o:SetAttribute("SH_Try", t + 1)
-				task.delay(0.12, function()
-					if o.Parent and not o:GetAttribute("SH_Done") then
-						queue(o)
-					end
-				end)
-			end
-			return
-		end
-		o:SetAttribute("SH_Done", true)
-		local oVal = o:IsA("TextLabel") or o:IsA("TextButton")
-		local isText = oVal or o:IsA("TextBox")
-		local isBtn = o:IsA("GuiButton")
-		if o:IsA("Frame") and size.Y <= 2 and size.X > 20 then
-			decorateLine(o)
-			return
-		end
-		if (o:IsA("Frame") or o:IsA("GuiButton")) and o.BackgroundTransparency < 0.98 then
-			if o:FindFirstChildOfClass("UICorner") or size.Y >= 20 then
-				addBevel(o)
-			end
-		end
-		if isText and size.X >= 30 and CFG.TextStrokes then
-			addTextStroke(o)
-		end
-		if isBtn and size.X >= 40 and size.Y >= 18 and not o:GetAttribute("SH_NoHover") then
-			local skipRow = false
-			if size.Y <= 24 then
-				for _, c in o:GetChildren() do
-					local cx, cy = c.AbsoluteSize.X, c.AbsoluteSize.Y
-					if c:IsA("Frame") and cx <= 26 and cy <= 26 and cx >= cy - 4 and cy >= cx - 4 then
-						skipRow = true
-						break
-					end
-				end
-			end
-			if not skipRow then
-				addHover(o)
-			end
-		end
-	end
-	local pending, pendingSet = {}, {}
-	queue = function(o)
-		if not o or pendingSet[o] then
-			return
-		end
-		pendingSet[o] = true
-		pending[#pending + 1] = o
-	end
-	local function flush()
-		local n = 0
-		while #pending > 0 and n < 150 do
-			local o = table.remove(pending, 1)
-			pendingSet[o] = nil
-			n += 1
-			if o and o.Parent then
-				pcall(styleObject, o)
-			end
-		end
-	end
-	local origAddOutline = lib.AddOutline
-	if type(origAddOutline) == "function" then
-		function lib.AddOutline(self, frame, ...)
-			local r = { origAddOutline(self, frame, ...) }
-			if frame then
-				queue(frame)
-			end
-			return table.unpack(r)
-		end
-	end
-	local origMakeLine = lib.MakeLine
-	if type(origMakeLine) == "function" then
-		function lib.MakeLine(self, frame, ...)
-			local r = { origMakeLine(self, frame, ...) }
-			if frame then
-				task.defer(function()
-					for _, c in frame:GetChildren() do
-						if c:IsA("Frame") then
-							decorateLine(c)
-						end
-					end
-				end)
-			end
-			return table.unpack(r)
-		end
-	end
-	local function decorateWindow(main)
-		if main:GetAttribute("SH_Win") then
-			return
-		end
-		main:SetAttribute("SH_Win", true)
-		local flow = New("UIStroke", { Name = "SH_Flow", Color = c3n(1, 1, 1), Thickness = 2.5, Transparency = 0.05,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Round
-		})
-		local grad = Instance.new("UIGradient")
-		grad.Name = "SH_FlowGrad"
-		grad.Rotation = 0
-		grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c3(60, 16, 20)), ColorSequenceKeypoint.new(0.08, c3(255, 255, 255)),
-			ColorSequenceKeypoint.new(0.16, c3(214, 64, 72)), ColorSequenceKeypoint.new(0.28, c3(60, 16, 20)),
-			ColorSequenceKeypoint.new(0.44, c3(224, 178, 96)), ColorSequenceKeypoint.new(0.56, c3(60, 16, 20)),
-			ColorSequenceKeypoint.new(0.72, c3(196, 48, 60)), ColorSequenceKeypoint.new(0.84, c3(60, 16, 20)),
-			ColorSequenceKeypoint.new(1, c3(60, 16, 20))
-		})
-		grad.Parent = flow
-		flow.Parent = main
-		local sheen = New("Frame", { Name = "SH_Sheen", BackgroundColor3 = c3n(1, 1, 1), BackgroundTransparency = 0.9,
-			BorderSizePixel = 0, Active = false, ZIndex = -2, Position = UDim2.new(0, 1, 0, 1),
-			Size = UDim2.new(1, -2, 0, 132)
-		})
-		New("UICorner", { CornerRadius = UDim.new(0, 14) }, sheen)
-		local shg = Instance.new("UIGradient")
-		shg.Rotation = 90
-		shg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.45, 0.93),
-			NumberSequenceKeypoint.new(1, 1)
-		})
-		shg.Parent = sheen
-		sheen.Parent = main
-		local us
-		if not main:FindFirstChildOfClass("UIScale") then
-			us = Instance.new("UIScale")
-			us.Name = "SH_WinUS"
-			us.Scale = 0.94
-			us.Parent = main
-		end
-		main.GroupTransparency = 1
-		TweenSvc:Create(main, TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { GroupTransparency = 0 }):Play()
-		if us then
-			TweenSvc:Create(us, TweenInfo.new(0.65, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-		end
-		local layers = {}
-		if CFG.Shadow and main.Parent then
-			for i, cfg in { { 5, 0.74 }, { 11, 0.88 } } do
-				local f = New("Frame", { Name = "SH_Shadow" .. i, BackgroundColor3 = c3n(0, 0, 0), BackgroundTransparency = cfg[2],
-					BorderSizePixel = 0, ZIndex = math.max(-1, main.ZIndex - 1), Visible = false
-				})
-				New("UICorner", { CornerRadius = UDim.new(0, 12) }, f)
-				f.Parent = main.Parent
-				layers[#layers + 1] = { f = f, pad = cfg[1] }
-			end
-		end
-		local T = 0
-		give(RunSvc.RenderStepped:Connect(function(dt)
-			T += dt
-			flow.Enabled = not L.sharedGet("SkinHubDisableHighlights", "boolean")
-			if CFG.FlowSpeed > 0 and flow.Enabled then
-				grad.Offset = Vector2.new(T * 0.7 % 1, 0)
-				grad.Rotation = -30 + math.sin(T * 1.6) * 30
-				flow.Transparency = 0.15
-				flow.Thickness = 2
-			end
-			for _, L in layers do
-				local f = L.f
-				if f.Parent and main.Parent and main.Visible then
-					local p = L.pad
-					f.Position = UDim2.new(main.Position.X.Scale, main.Position.X.Offset - p, main.Position.Y.Scale, main.Position.Y.Offset - p)
-					f.Size = UDim2.new(main.Size.X.Scale, main.Size.X.Offset + p * 2, main.Size.Y.Scale, main.Size.Y.Offset + p * 2)
-					f.Visible = true
-				elseif f.Visible then
-					f.Visible = false
-				end
-			end
-		end))
-		if not main:GetAttribute("SH_CursorGlow") then
-			main:SetAttribute("SH_CursorGlow", true)
-			local UIS = cloneref(game:GetService("UserInputService"))
-			local GuiSvc = cloneref(game:GetService("GuiService"))
-			local rootGui = main
-			while rootGui and not rootGui:IsA("ScreenGui") do
-				rootGui = rootGui.Parent
-			end
-			local hostParent = rootGui or main.Parent
-			local useInset = rootGui and not rootGui.IgnoreGuiInset or true
-			local insetTop = 0
-			pcall(function()
-				insetTop = GuiSvc:GetGuiInset().Y
-			end)
-			local cursor = New("Frame", { Name = "SH_CursorGlow", AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
-				BorderSizePixel = 0, Size = UDim2.fromOffset(72, 72), ZIndex = 20000, Visible = false,
-				Active = false
-			}, hostParent)
-			local specs = { { size = 72, trans = 0.955 }, { size = 50, trans = 0.915 }, { size = 30, trans = 0.835 },
-				{ size = 14, trans = 0.695 }
-			}
-			for _, cfg in specs do
-				local f = New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(cfg.size, cfg.size), BackgroundColor3 = c3n(1, 1, 1),
-					BackgroundTransparency = cfg.trans, BorderSizePixel = 0, ZIndex = 20000, Active = false
-				})
-				New("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
-				f.Parent = cursor
-			end
-			give(RunSvc.RenderStepped:Connect(function()
-				if not cursor.Parent then
-					return
-				end
-				if L.sharedGet("SkinHubDisableHighlights", "boolean") then
-					cursor.Visible = false
-					return
-				end
-				if not main.Parent or not main.Visible then
-					cursor.Visible = false
-					return
-				end
-				local m = UIS:GetMouseLocation()
-				local mp = main.AbsolutePosition
-				local ms = main.AbsoluteSize
-				local mVal = m.X >= mp.X and m.X <= mp.X + ms.X and m.Y >= mp.Y and m.Y <= mp.Y + ms.Y
-				cursor.Visible = mVal
-				if mVal then
-					local px = m.X
-					local useInsetRef = useInset and m.Y - insetTop or m.Y
-					cursor.Position = UDim2.fromOffset(px, useInsetRef)
-				end
-			end))
-		end
-	end
-	local function installNow()
-		local screen = lib.ScreenGui
-		if not screen then
-			return false
-		end
-		for _, d in screen:GetDescendants() do
-			if d:IsA("GuiObject") then
-				queue(d)
-			end
-		end
-		give(screen.DescendantAdded:Connect(function(d)
-			if d:IsA("GuiObject") then
-				queue(d)
-			end
-		end))
-		give(RunSvc.RenderStepped:Connect(flush))
-		local main = screen:FindFirstChild("Main", true)
-		if main and main:IsA("GuiObject") then
-			decorateWindow(main)
-		else
-			task.spawn(function()
-				for _ = 1, 100 do
-					local m = screen:FindFirstChild("Main", true)
-					if m and m:IsA("GuiObject") then
-						decorateWindow(m)
-						return
-					end
-					task.wait(0.1)
-				end
-			end)
-		end
-		return true
-	end
-	task.spawn(function()
-		for _ = 1, 150 do
-			if pcall(installNow) then
-				return
-			end
-			task.wait(0.1)
-		end
-	end)
+Window=mainWindow
+pcall(function()
+    mainWindow:EditOpenButton({Title="YDC HUB · GB",Enabled=true,CornerRadius=UDim.new(0,0),
+        StrokeThickness=1,Color=ColorSequence.new(Color3.fromRGB(125,90,255))})
 end)
-if not _ok then
-	warn("[Aurora] error:", _err)
-end
-Library.IsMobile = SkinHubCapabilities and SkinHubCapabilities.isMobile or false
-for _, child in Library.Floats:GetChildren() do
-	if not child:IsA("TextButton") then
-		continue
-	end
-	if child.Text == "Toggle" then
-		child.Text = ""
-		child.Size = UDim2.new(0, 45, 0, 45)
-		child.Position = UDim2.new(0.02, 0, 0.5, -120)
-		child.AnchorPoint = v2new(0, 0.5)
-		child.BackgroundTransparency = 1
-		child.ClipsDescendants = false
-		local img = child:FindFirstChild("FloatingImage")
-		if not img then
-			img = New("ImageLabel", {
-				Name = "FloatingImage",
-				AnchorPoint = v2new(0.5, 0.5),
-				Position = UDim2.new(0.5, 0, 0.5, 0),
-				Size = UDim2.new(1.18, 0, 1.18, 0),
-				BackgroundTransparency = 1,
-				Image = "",
-				ScaleType = Enum.ScaleType.Crop
-			}, child)
-			New("UICorner", { CornerRadius = UDim.new(1, 0) }, img)
-		else
-			img.AnchorPoint = v2new(0.5, 0.5)
-			img.Position = UDim2.new(0.5, 0, 0.5, 0)
-			img.Size = UDim2.new(1.18, 0, 1.18, 0)
-		end
-		local corner = child:FindFirstChild("UICorner")
-		if not corner then
-			corner = Instance.new("UICorner")
-			corner.Parent = child
-		end
-		corner.CornerRadius = UDim.new(1, 0)
-		local gradient = child:FindFirstChild("UIGradient")
-		if gradient then
-			gradient:Destroy()
-		end
-		child:SetAttribute("SH_NoHover", true)
-		for _, s in child:GetDescendants() do
-			if s:IsA("UIStroke") then
-				s:Destroy()
-			end
-		end
-		local oldScale = child:FindFirstChild("SH_Scale")
-		if oldScale then
-			oldScale:Destroy()
-		end
-		task.spawn(function()
-			local IMAGE_URL = "https://aka.doubaocdn.com/s/kkSjEeMFM4"
-			pcall(function()
-				if isfile and writefile and getcustomasset then
-					local f = "SkinHubFloatingIcon3.png"
-					if not isfile(f) then
-						writefile(f, game:HttpGet(IMAGE_URL))
-					end
-					if img and img.Parent then
-						img.Image = getcustomasset(f)
-					end
-				elseif Library and Library.ImageManager then
-					local ASSET_NAME = "SkinHubFloatingIcon3"
-					Library.ImageManager.AddAsset(ASSET_NAME, 0, IMAGE_URL)
-					local finalImage = Library.ImageManager.GetAsset(ASSET_NAME) or IMAGE_URL
-					if img and img.Parent then
-						img.Image = finalImage
-					end
-				else
-					if img and img.Parent then
-						img.Image = IMAGE_URL
-					end
-				end
-			end)
-		end)
-		local BASE_SIZE = 55
-		local HOVER_SIZE = 62
-		local PRESS_SIZE = 48
-		local DRAG_SIZE = 68
-		local isHovering = false
-		local isPressing = false
-		local isDragging = false
-		local activeTween
-		local function updateSize()
-			if activeTween then
-				activeTween:Cancel()
-			end
-			local target
-			if isDragging then
-				target = DRAG_SIZE
-			elseif isPressing then
-				target = PRESS_SIZE
-			elseif isHovering then
-				target = HOVER_SIZE
-			else
-				target = BASE_SIZE
-			end
-			activeTween = TweenService:Create(child, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(0, target, 0, target) })
-			activeTween:Play()
-		end
-		L.track(child.MouseEnter:Connect(function()
-			isHovering = true
-			updateSize()
-		end))
-		L.track(child.MouseLeave:Connect(function()
-			isHovering = false
-			updateSize()
-		end))
-		local pressStart
-		local DRAG_THRESHOLD = 5
-		L.track(child.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1
-				or input.UserInputType == Enum.UserInputType.Touch
-			then
-				isPressing = true
-				pressStart = input.Position
-				updateSize()
-			end
-		end))
-		L.track(child.InputChanged:Connect(function(input)
-			if not isPressing or not pressStart then
-				return
-			end
-			if (input.UserInputType == Enum.UserInputType.MouseMovement
-					or input.UserInputType == Enum.UserInputType.Touch)
-				and (input.Position - pressStart).Magnitude > DRAG_THRESHOLD
-				and not isDragging
-			then
-				isDragging = true
-				updateSize()
-			end
-		end))
-		L.track(UserInputService.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1
-				or input.UserInputType == Enum.UserInputType.Touch
-			then
-				isPressing = false
-				isDragging = false
-				pressStart = nil
-				updateSize()
-			end
-		end))
-	end
-	if child.Text == "Lock" then
-		child.Visible = false
-	end
-end
-InterfaceLanguage = "\u{4E2D}\u{6587}"
-EnglishText = {}
-EnglishFragments = {}
-OriginalText = setmetatable({}, { __mode = "k" })
-do
-	local bases = {
-		"https://raw.githubusercontent.com/Zephyrastic/Translations/main/translations/",
-		"https://cdn.jsdelivr.net/gh/Zephyrastic/Translations@main/translations/",
-		"https://raw.githack.com/Zephyrastic/Translations/main/translations/"
-	}
-	local cacheDir = "SkinHubTranslations"
-	local status = { ok = false, entries = 0, fragments = 0, source = nil, fromCache = false, error = nil }
-	L.translationStatus = status
+Library.ScreenGui=mainWindow.Parent
+Library.Window={MainFrame=(mainWindow.UIElements and mainWindow.UIElements.Main) or nil}
+pcall(function() if Library.ScreenGui then Library.ScreenGui.Name="" end end)
 
-	local function decode(body)
-		if type(body) ~= "string" or #body < 2 then
-			return nil
-		end
-		local ok, data = pcall(HttpService.JSONDecode, HttpService, body)
-		if ok and type(data) == "table" then
-			return data
-		end
-		return nil
-	end
-
-	local function fetchUrl(url)
-		if type(game.HttpGet) == "function" then
-			local ok, body = pcall(game.HttpGet, game, url)
-			if ok and type(body) == "string" and #body > 1 then
-				return body
-			end
-		end
-		local req
-		if type(request) == "function" then
-			req = request
-		elseif type(http_request) == "function" then
-			req = http_request
-		end
-		if req then
-			local ok, res = pcall(req, { Url = url, Method = "GET" })
-			if ok and type(res) == "table" and type(res.Body) == "string" and #res.Body > 1 then
-				return res.Body
-			end
-		end
-		return nil
-	end
-
-	local function cachePath(name)
-		return cacheDir .. "/" .. name
-	end
-
-	local function readCache(name)
-		if type(readfile) ~= "function" then
-			return nil
-		end
-		local ok, body = pcall(readfile, cachePath(name))
-		if ok and type(body) == "string" and #body > 1 then
-			return body
-		end
-		return nil
-	end
-
-	local function writeCache(name, body)
-		if type(writefile) ~= "function" then
-			return
-		end
-		if type(makefolder) == "function" then
-			pcall(makefolder, cacheDir)
-		end
-		pcall(writefile, cachePath(name), body)
-	end
-
-	local function loadInto(name, target)
-		local body, origin
-		for _, base in bases do
-			local got = fetchUrl(base .. name .. "?t=" .. tostring(os.time()))
-			if got then
-				body, origin = got, base
-				break
-			end
-		end
-		local data = body and decode(body)
-		if data then
-			writeCache(name, body)
-		else
-			local cached = readCache(name)
-			data = cached and decode(cached)
-			if data then
-				origin = "cache"
-				status.fromCache = true
-			end
-		end
-		if not data then
-			status.error = status.error or ("could not load " .. name)
-			return 0
-		end
-		local count = 0
-		for chinese, english in data do
-			if type(chinese) == "string" and type(english) == "string" and english ~= "" then
-				target[chinese] = english
-				count += 1
-			end
-		end
-		status.source = status.source or origin
-		return count
-	end
-
-	-- Left as a callable so the dictionaries load off the boot path: the UI is
-	-- built first, the two HTTPS round trips happen while it settles.
-	L.__loadTranslationData = function()
-		if status.loaded then
-			return status.ok
-		end
-		status.loaded = true
-		status.entries = loadInto("en.json", EnglishText)
-		status.fragments = loadInto("en-fragments.json", EnglishFragments)
-		status.ok = status.entries > 0
-		return status.ok
-	end
+local function makeHiddenGroup()
+    local h={}
+    local function noop() return {Value=false,AddSettings=function() return h end} end
+    for _,n in ipairs({"AddGroupbox","AddCheckbox","AddToggle","AddButton","AddSlider","AddDropdown","AddInput","AddColorPicker","AddKeyPicker","AddLabel","AddDivider","AddAccessory","AddUIPassthrough"}) do h[n]=noop end
+    h.AddRightTabbox=function() return {AddTab=function() return h end} end
+    return h
 end
-L.sharedSet("TranslationReport", function()
-	local s = L.translationStatus or {}
-	return ("entries=%d fragments=%d source=%s cache=%s error=%s"):format(s.entries or 0, s.fragments or 0,
-		tostring(s.source), tostring(s.fromCache), tostring(s.error))
-end)
-TranslateText  = nil
-fragmentList = {}
-keyTrie = {}
-cache, cacheSize = {}, 0
-function hasNonAscii(text)
-	for i = 1, #text do
-		if text:byte(i) >= 128 then
-			return true
-		end
-	end
-	return false
+local function registerControl(id,cfg,control)
+    local entry={Value=cfg.Default,Text=cfg.Text or cfg.Title or id,Parent=control,Destroyed=false,
+        AddSettings=function() return control end,
+        AddKeyPicker=function(self,keyId,keyCfg)
+            local key
+            pcall(function() key=control:Keybind({Title=(keyCfg and keyCfg.Text) or self.Text,Default=keyCfg and keyCfg.Default,Callback=keyCfg and keyCfg.Callback}) end)
+            Options[keyId]=key
+            return key
+        end}
+    if id then Toggles[id]=entry; Options[id]=entry end
+    return entry
 end
-function substituteKnown(text)
-	local out = {}
-	local count = 0
-	local i, n = 1, #text
-	while i <= n do
-		local node, match, matchLen = keyTrie, nil, 0
-		local j = i
-		while j <= n do
-			node = node[text:byte(j)]
-			if not node then
-				break
-			end
-			if node.text then
-				match, matchLen = node.text, j - i + 1
-			end
-			j = j + 1
-		end
-		if match then
-			count += 1
-			out[count] = match
-			i += matchLen
-		else
-			count += 1
-			out[count] = text:sub(i, i)
-			i += 1
-		end
-	end
-	return table.concat(out)
+local function adaptGroup(tab)
+    local group={}
+    group.AddGroupbox=function(self) return self end
+    group.AddCheckbox=function(self,id,cfg)
+        cfg=cfg or {}
+        local control=tab:Toggle({Title=cfg.Text or id,Default=cfg.Default==true,Callback=function(v)
+            if Toggles[id] then Toggles[id].Value=v end
+            if type(cfg.Callback)=="function" then cfg.Callback(v) end
+        end})
+        return registerControl(id,cfg,control)
+    end
+    group.AddToggle=group.AddCheckbox
+    group.AddButton=function(self,cfg)
+        cfg=cfg or {}
+        return tab:Button({Title=cfg.Text or cfg.Title or "按钮",Description=cfg.Description,Callback=cfg.Func or cfg.Callback or function() end})
+    end
+    group.AddSlider=function(self,id,cfg)
+        cfg=cfg or {}
+        local c=tab:Slider({Title=cfg.Text or id,Default=cfg.Default or cfg.Min or 0,Min=cfg.Min or 0,Max=cfg.Max or 100,Rounding=cfg.Rounding or 0,Callback=cfg.Callback or function() end})
+        Options[id]=c; return c
+    end
+    group.AddDropdown=function(self,id,cfg)
+        cfg=cfg or {}
+        local c=tab:Dropdown({Title=cfg.Text or id,Values=cfg.Values or {},Default=cfg.Default,Multi=cfg.Multi==true,Callback=cfg.Callback or function() end})
+        Options[id]=c; return c
+    end
+    group.AddInput=function(self,id,cfg)
+        cfg=cfg or {}
+        local c=tab:Input({Title=cfg.Text or id,Default=cfg.Default or "",Placeholder=cfg.Placeholder or "",Callback=cfg.Callback or function() end})
+        Options[id]=c; return c
+    end
+    group.AddColorPicker=function(self,id,cfg)
+        cfg=cfg or {}
+        local c=tab:Colorpicker({Title=cfg.Text or id,Default=cfg.Default or Color3.new(1,1,1),Callback=cfg.Callback or function() end})
+        Options[id]=c; return c
+    end
+    group.AddKeyPicker=function(self,id,cfg)
+        cfg=cfg or {}
+        local c=tab:Keybind({Title=cfg.Text or id,Default=cfg.Default,Callback=cfg.Callback or function() end})
+        Options[id]=c; return c
+    end
+    group.AddLabel=function(self,t) return tab:Paragraph({Title=tostring(t),Content=""}) end
+    group.AddDivider=function(self) if tab.Divider then return tab:Divider() end end
+    group.AddAccessory=function() return nil end
+    group.AddUIPassthrough=function() return nil end
+    group.AddRightTabbox=function() return {AddTab=function() return adaptGroup(tab) end} end
+    return group
 end
-TranslateText = function(text)
-	if InterfaceLanguage ~= "English" or type(text) ~= "string" or text == "" then
-		return text
-	end
-	local mapped = EnglishText[text]
-	if mapped then
-		return mapped
-	end
-	local cached = cache[text]
-	if cached then
-		return cached
-	end
-	local translated = text
-	if hasNonAscii(text) then
-		translated = substituteKnown(text)
-		for _, pair in fragmentList do
-			translated = string.gsub(translated, pair[1], pair[2])
-		end
-	end
-	if cacheSize >= 4000 then
-		cache, cacheSize = {}, 0
-	end
-	cache[text] = translated
-	cacheSize += 1
-	return translated
-end
-L.sharedSet("TranslateText", TranslateText)
-ChineseText = {}
-function rebuildLookups()
-	table.clear(fragmentList)
-	table.clear(keyTrie)
-	table.clear(ChineseText)
-	cache, cacheSize = {}, 0
-	for chinese, english in EnglishFragments do
-		table.insert(fragmentList, { chinese, english })
-	end
-	table.sort(fragmentList, function(a, b)
-		if #a[1] ~= #b[1] then
-			return #a[1] > #b[1]
-		end
-		return a[1] < b[1]
-	end)
-	for chinese, english in EnglishText do
-		-- 3 bytes is one CJK character; shorter keys are dictionary debris
-		-- (the upstream table maps a bare "[" to "[No Wallhack]") and would
-		-- rewrite punctuation inside composed labels.
-		if type(chinese) == "string" and #chinese >= 3 and type(english) == "string" then
-			local node = keyTrie
-			for i = 1, #chinese do
-				local byte = chinese:byte(i)
-				local child = node[byte]
-				if not child then
-					child = {}
-					node[byte] = child
-				end
-				node = child
-			end
-			node.text = english
-			ChineseText[english] = chinese
-		end
-	end
-end
-rebuildLookups()
-task.spawn(function()
-	local load = L.__loadTranslationData
-	if type(load) ~= "function" then
-		return
-	end
-	local ok = load()
-	rebuildLookups()
-	if L.refreshTranslationLabel then
-		pcall(L.refreshTranslationLabel)
-	end
-	if not ok or InterfaceLanguage ~= "English" then
-		return
-	end
-	for _ = 1, 50 do
-		if type(SetInterfaceLanguage) == "function" then
-			SetInterfaceLanguage("English")
-			return
-		end
-		task.wait(0.1)
-	end
-end)
-function GetOriginalChineseText(text)
-	return ChineseText[text] or text
-end
-function HasTextProperty(instance)
-	local instanceVal = instance:IsA("TextLabel") or instance:IsA("TextButton")
-	return instanceVal or instance:IsA("TextBox")
-end
-function IsDynamicValueLabel(inst)
-	if inst:GetAttribute("SkinHubDynamicLabel") then return true end
-	if inst:IsA("TextBox") then return true end
-	if Library and Library.Overlay and inst:IsDescendantOf(Library.Overlay) then return true end
-	local p = inst.Parent
-	return p and p:IsA("TextButton") and (inst:IsA("TextLabel") or inst:IsA("TextBox") or inst:IsA("TextButton"))
-end
-TranslateInstance = nil
-function AttachLiveTranslator(inst)
-	if IsDynamicValueLabel(inst) then return end
-	if inst:GetAttribute("SkinHubLiveTranslate") then
-		return
-	end
-	inst:SetAttribute("SkinHubLiveTranslate", true)
-	local applying = false
-	L.track(inst:GetPropertyChangedSignal("Text"):Connect(function()
-		if applying or not TranslateInstance then
-			return
-		end
-		applying = true
-		TranslateInstance(inst, InterfaceLanguage)
-		applying = false
-	end))
-	-- Rows the library builds (toggle rows, the keybind bar, server list
-	-- entries) carry their Text before they are parented, so the signal above
-	-- never fires for them. Translate the value they arrived with.
-	task.defer(function()
-		if applying or not TranslateInstance or not inst.Parent then
-			return
-		end
-		applying = true
-		TranslateInstance(inst, InterfaceLanguage)
-		applying = false
-	end)
-	if inst:IsA("TextBox") then
-		L.track(inst:GetPropertyChangedSignal("PlaceholderText"):Connect(function()
-			if applying then
-				return
-			end
-			local placeholder = inst.PlaceholderText
-			if type(placeholder) ~= "string" or placeholder == "" then
-				return
-			end
-			applying = true
-			if InterfaceLanguage == "English" then
-				local translated = TranslateText(placeholder)
-				if translated ~= placeholder then
-					inst.PlaceholderText = translated
-				end
-			else
-				local chinese = ChineseText[placeholder]
-				if chinese and chinese ~= placeholder then
-					inst.PlaceholderText = chinese
-				end
-			end
-			applying = false
-		end))
-	end
-end
-function InstallLiveTranslation()
-	local libraryRefVal = Library and Library.ScreenGui
-	local screenGui = libraryRefVal
-	if not libraryRefVal then
-		return false
-	end
-	if screenGui:GetAttribute("SkinHubLiveTranslateRoot") then
-		return true
-	end
-	screenGui:SetAttribute("SkinHubLiveTranslateRoot", true)
-	L.track(screenGui.DescendantAdded:Connect(function(inst)
-		if HasTextProperty(inst) then
-			AttachLiveTranslator(inst)
-		end
-	end))
-	for _, inst in screenGui:GetDescendants() do
-		if HasTextProperty(inst) then
-			AttachLiveTranslator(inst)
-		end
-	end
-	return true
-end
-task.spawn(function()
-	while not InstallLiveTranslation() do
-		task.wait(0.2)
-	end
-end)
-function GetInterfaceRoots()
-	-- Sweep only the hub's own container. Including PlayerGui and CoreGui meant
-	-- translating every other script's UI (the executor window included) and
-	-- paying a parent-chain walk for each text instance.
-	local screenGui = Library and Library.ScreenGui
-	if screenGui then
-		return { screenGui }
-	end
-	local playerGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	return playerGui and { playerGui } or {}
-end
-function IsRobloxCoreScriptInstance(instance)
-	local libraryRefRef = Library and Library.ScreenGui
-	local screenGui = libraryRefRef
-	local sc3Val = libraryRefRef
-	if libraryRefRef then
-		sc3Val = instance == screenGui or instance:IsDescendantOf(screenGui)
-	end
-	if sc3Val then
-		return false
-	end
-	local current = instance
-	for _ = 1, 20 do
-		if not current then
-			return false
-		end
-		if current.Name == "RobloxGui" then
-			return true
-		end
-		current = current.Parent
-	end
-	return false
-end
-TranslateInstance = function(instance, language)
-	if IsDynamicValueLabel(instance) then return end
-	local text = instance.Text
-	if typeof(text) ~= "string" or text == "" then
-		return
-	end
-	if language == "English" then
-		if not hasNonAscii(text) then
-			return
-		end
-		OriginalText[instance] = text
-		local translated = TranslateText(text)
-		if translated ~= text then
-			instance.Text = translated
-		end
-		return
-	end
-	local canonical = OriginalText[instance]
-	if not canonical then
-		canonical = GetOriginalChineseText(text)
-		OriginalText[instance] = canonical
-	end
-	if canonical ~= text then
-		instance.Text = canonical
-	end
-end
-SetInterfaceLanguage = function(language)
-	language = "\u{4E2D}\u{6587}"
-	InterfaceLanguage = language
-	for _, root in GetInterfaceRoots() do
-		for _, instance in root:GetDescendants() do
-			if HasTextProperty(instance) and not IsRobloxCoreScriptInstance(instance) then
-				TranslateInstance(instance, language)
-			end
-		end
-	end
-	for _, name in { "PvpAimPart", "AutoRepairMode", "AuraMode" } do
-		local option = Options[name]
-		if option then
-			option:SetValue(option.Value)
-		end
-	end
-end
-task.defer(function()
-	local pending = {}
-	local scheduled = false
-	local function flush()
-		scheduled = false
-		if InterfaceLanguage ~= "English" then
-			table.clear(pending)
-			return
-		end
-		for instance in pending do
-			if instance.Parent and HasTextProperty(instance) and not IsRobloxCoreScriptInstance(instance) then
-				TranslateInstance(instance, InterfaceLanguage)
-			end
-		end
-		table.clear(pending)
-	end
-	for _, root in GetInterfaceRoots() do
-		L.track(root.DescendantAdded:Connect(function(instance)
-			if InterfaceLanguage ~= "English" then
-				return
-			end
-			if not HasTextProperty(instance) then
-				return
-			end
-			pending[instance] = true
-			if not scheduled then
-				scheduled = true
-				task.defer(flush)
-			end
-		end))
-	end
-end)
-Tabs = { Home = Window:AddTab("\u{4E3B}\u{9875}", "house"),
-	Main = Window:AddTab("\u{4E3B}\u{8981}\u{4E0E}\u{6740}\u{622E}", "sword"),
-	Auto = Window:AddTab("\u{5176}\u{4ED6}\u{4E0E}\u{900F}\u{89C6}", "eye"),
-	Minor = Window:AddTab("\u{9632}\u{62A4}\u{529F}\u{80FD}", "shield"),
-	Anims = Window:AddTab("\u{52A8}\u{753B}\u{5305}", "film"),
-	AutoFunc = Window:AddTab("PVP", "zap"),
-	Maps = Window:AddTab("\u{5730}\u{56FE}", "target"),
-	Extra = Window:AddTab("\u{804C}\u{4E1A}\u{529F}\u{80FD}", "users"),
-	Guns = Window:AddTab("\u{67AA}\u{68B0}", "crosshair"),
-	LocalPlayer = Window:AddTab("\u{672C}\u{5730}\u{73A9}\u{5BB6}", "user"),
-	Misc = Window:AddTab("\u{6742}\u{9879}", "layout-grid"),
-	Commands = Window:AddTab("\u{6307}\u{4EE4}", "list"),
-	Server = Window:AddTab("\u{670D}\u{52A1}\u{5668}", "server"),
-	Settings = Window:AddTab("\u{8BBE}\u{7F6E}", "settings")
+local function createCompatTab(title) return adaptGroup(mainWindow:Tab({Title=title,Locked=false})) end
+Tabs={
+    Main=createCompatTab("主要与杀戮"),Auto=createCompatTab("其他与透视"),
+    Minor=createCompatTab("防护功能"),AutoFunc=createCompatTab("PVP"),
+    Maps=createCompatTab("地图"),Extra=createCompatTab("职业功能"),
+    Guns=createCompatTab("枪械"),LocalPlayer=createCompatTab("本地玩家"),
+    Commands=createCompatTab("指令"),
+    Home=makeHiddenGroup(),Anims=makeHiddenGroup(),Misc=makeHiddenGroup(),
+    Server=makeHiddenGroup(),Settings=makeHiddenGroup()
 }
 do
 	local HomeUserGroup = Tabs.Home:AddGroupbox({ Side = "Left", Name = "\u{7528}\u{6237}", IconName = "user",
@@ -28101,7 +26735,7 @@ local function findTitleLabel()
 	end
 	for _, d in mf:GetDescendants() do
 		if d:IsA("TextLabel") and d.Text then
-			if d.Text == "Skin HUB " .. VERSION or d.Text:find("Skin HUB") then
+			if d.Text == "YDC HUB " .. VERSION or d.Text:find("YDC HUB") then
 				return d
 			end
 		end
