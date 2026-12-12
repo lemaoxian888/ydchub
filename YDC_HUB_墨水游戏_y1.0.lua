@@ -296,24 +296,7 @@ function Library:CreateWindow(config)
     end
     local mainFrame = mainWindow.UIElements and mainWindow.UIElements.Main
     if mainFrame then
-        pcall(function()
-            local imageUrl = "https://cdn.html2.link/images/cLNzXwwC5UiqOo7NtsFpG/f-W-Df324fVF44b5HsCQk.png"
-            assert(type(writefile) == "function", "文件写入不可用")
-            local data = game:HttpGet(imageUrl)
-            assert(type(data) == "string" and #data > 0, "背景下载失败")
-            writefile("YDC_HUB_bg.jpg", data)
-            local assetLoader = getcustomasset or getsynasset
-            assert(type(assetLoader) == "function", "本地图片加载不可用")
-            local bg = Instance.new("ImageLabel")
-            bg.Name = "YDC_CustomBackground"
-            bg.Size = UDim2.fromScale(1, 1)
-            bg.BackgroundTransparency = 1
-            bg.Image = assetLoader("YDC_HUB_bg.jpg")
-            bg.ScaleType = Enum.ScaleType.Crop
-            bg.ZIndex = 0
-            bg.Parent = mainFrame
-        end)
-        mainFrame.BackgroundTransparency = 1
+        mainFrame.BackgroundTransparency = 0
         for _, object in ipairs(gui:GetDescendants()) do
             if object:IsA("UICorner") then object.CornerRadius = UDim.new(0, 0) end
         end
