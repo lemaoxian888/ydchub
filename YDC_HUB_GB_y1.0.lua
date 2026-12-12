@@ -1617,6 +1617,9 @@ end
 -- Chinese only; no separate loading screen or language picker.
 SkinHubLogo=""
 InterfaceLanguage="中文"
+TranslateText=function(value) return tostring(value or "") end
+SetInterfaceLanguage=function() InterfaceLanguage="中文" end
+L.sharedSet("TranslateText",TranslateText)
 L.bootLanguage="中文"
 L.bootLanguagePicked=true
 L.bootLanguageGui=nil
