@@ -368,7 +368,7 @@ local function createGhostQuick()
 		return
 	end
 	ghostQuickGui = Instance.new("ScreenGui")
-	ghostQuickGui.Name = "GhostQuickSwitch"
+	ghostQuickGui.Name = ""
 	ghostQuickGui.ResetOnSpawn = false
 	ghostQuickGui.Parent = UI_PARENT or resolveGuiParent()
 	ghostQuickButton = Instance.new("TextButton")
@@ -1915,7 +1915,7 @@ local function createPlayerQuick()
 		return
 	end
 	playerQuickGui = Instance.new("ScreenGui")
-	playerQuickGui.Name = "PlayerFlyQuickSwitch"
+	playerQuickGui.Name = ""
 	playerQuickGui.ResetOnSpawn = false
 	playerQuickGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	playerQuickGui.Parent = UI_PARENT or resolveGuiParent()
@@ -2096,7 +2096,7 @@ local function createVehicleQuick()
 		return
 	end
 	vehicleQuickGui = Instance.new("ScreenGui")
-	vehicleQuickGui.Name = "VehicleFlyQuickSwitch"
+	vehicleQuickGui.Name = ""
 	vehicleQuickGui.ResetOnSpawn = false
 	vehicleQuickGui.Parent = UI_PARENT or resolveGuiParent()
 	vehicleQuickButton = Instance.new("TextButton")
@@ -2244,7 +2244,7 @@ end)
 	end
 	local moduleWindows = {}
 	local dockGui = Instance.new("ScreenGui")
-	dockGui.Name = "YDC_RightShortcuts"
+	dockGui.Name = ""
 	dockGui.ResetOnSpawn = false
 	dockGui.DisplayOrder = 1001
 	dockGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -2699,7 +2699,7 @@ local function createFlyTouch()
     end
 
     flyTouchGui = Instance.new("ScreenGui")
-    flyTouchGui.Name = "YDC_FlyTouch"
+    flyTouchGui.Name = ""
     flyTouchGui.ResetOnSpawn = false
     flyTouchGui.Parent = UI_PARENT or resolveGuiParent()
 
