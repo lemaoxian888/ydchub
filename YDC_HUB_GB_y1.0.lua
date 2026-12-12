@@ -1657,14 +1657,22 @@ local function makeHiddenGroup()
     local h={}
     local function dummy(id,cfg)
         return {Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
-            AddSettings=function() return h end,AddKeyPicker=function() return nil end}
+            AddSettings=function() return h end,AddKeyPicker=function() return dummy(nil,{}) end,
+            SetValue=function() end,OnChanged=function() end}
     end
     h.AddGroupbox=function() return h end
     h.AddCheckbox=function(self,id,cfg) return dummy(id,cfg) end
     h.AddToggle=h.AddCheckbox
-    for _,n in ipairs({"AddButton","AddSlider","AddDropdown","AddInput","AddColorPicker","AddKeyPicker","AddLabel","AddDivider","AddAccessory","AddUIPassthrough"}) do
-        h[n]=function() return nil end
-    end
+    h.AddButton=function(self,cfg) return dummy(nil,cfg) end
+    h.AddSlider=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddDropdown=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddInput=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddColorPicker=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddKeyPicker=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddLabel=function(self,t) return dummy(nil,{Text=t}) end
+    h.AddDivider=function() return h end
+    h.AddAccessory=function() return h end
+    h.AddUIPassthrough=function() return h end
     h.AddRightTabbox=function() return {AddTab=function() return h end} end
     return h
 end
