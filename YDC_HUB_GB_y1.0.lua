@@ -1656,9 +1656,11 @@ pcall(function() if Library.ScreenGui then Library.ScreenGui.Name="" end end)
 local function makeHiddenGroup()
     local h={}
     local function dummy(id,cfg)
-        return {Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
+        local entry={Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
             AddSettings=function() return h end,AddKeyPicker=function() return dummy(nil,{}) end,
-            SetValue=function() end,OnChanged=function() end}
+            SetValue=function(self,v) self.Value=v end,OnChanged=function() end}
+        if id then Options[id]=entry end
+        return entry
     end
     h.AddGroupbox=function() return h end
     h.AddCheckbox=function(self,id,cfg) return dummy(id,cfg) end
