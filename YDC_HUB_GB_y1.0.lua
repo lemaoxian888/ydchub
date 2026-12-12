@@ -1658,7 +1658,9 @@ local function makeHiddenGroup()
     local function dummy(id,cfg)
         local entry={Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
             AddSettings=function() return h end,AddKeyPicker=function() return dummy(nil,{}) end,
-            SetValue=function(self,v) self.Value=v end,OnChanged=function() end}
+            SetValue=function(self,v) self.Value=v end,
+            SetText=function(self,v) self.Text=tostring(v or "") end,
+            OnChanged=function() end}
         if id then Options[id]=entry end
         return entry
     end
