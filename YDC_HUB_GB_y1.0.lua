@@ -1649,25 +1649,34 @@ pcall(function() if Library.ScreenGui then Library.ScreenGui.Name="" end end)
 
 local function makeHiddenGroup()
     local h={}
-    local function noop() return {Value=false,AddSettings=function() return h end} end
-    for _,n in ipairs({"AddGroupbox","AddCheckbox","AddToggle","AddButton","AddSlider","AddDropdown","AddInput","AddColorPicker","AddKeyPicker","AddLabel","AddDivider","AddAccessory","AddUIPassthrough"}) do h[n]=noop end
+    local function dummy(id,cfg)
+        return {Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
+            AddSettings=function() return h end,AddKeyPicker=function() return nil end}
+    end
+    h.AddGroupbox=function() return h end
+    h.AddCheckbox=function(self,id,cfg) return dummy(id,cfg) end
+    h.AddToggle=h.AddCheckbox
+    for _,n in ipairs({"AddButton","AddSlider","AddDropdown","AddInput","AddColorPicker","AddKeyPicker","AddLabel","AddDivider","AddAccessory","AddUIPassthrough"}) do
+        h[n]=function() return nil end
+    end
     h.AddRightTabbox=function() return {AddTab=function() return h end} end
     return h
 end
-local function registerControl(id,cfg,control)
-    local entry={Value=cfg.Default,Text=cfg.Text or cfg.Title or id,Parent=control,Destroyed=false,
-        AddSettings=function() return control end,
+local function registerControl(id,cfg,control,group)
+    local entry={Value=cfg.Default,Text=cfg.Text or cfg.Title or id,Parent=group,Destroyed=false,
+        AddSettings=function() return group end,
         AddKeyPicker=function(self,keyId,keyCfg)
             local key
-            pcall(function() key=control:Keybind({Title=(keyCfg and keyCfg.Text) or self.Text,Default=keyCfg and keyCfg.Default,Callback=keyCfg and keyCfg.Callback}) end)
+            pcall(function() key=group.Tab:Keybind({Title=(keyCfg and keyCfg.Text) or self.Text,Default=keyCfg and keyCfg.Default,Callback=keyCfg and keyCfg.Callback}) end)
             Options[keyId]=key
+            table.insert(Library.KeybindToggles,{Control=key,Toggle=self})
             return key
         end}
     if id then Toggles[id]=entry; Options[id]=entry end
     return entry
 end
 local function adaptGroup(tab)
-    local group={}
+    local group={Tab=tab}
     group.AddGroupbox=function(self) return self end
     group.AddCheckbox=function(self,id,cfg)
         cfg=cfg or {}
@@ -1675,7 +1684,7 @@ local function adaptGroup(tab)
             if Toggles[id] then Toggles[id].Value=v end
             if type(cfg.Callback)=="function" then cfg.Callback(v) end
         end})
-        return registerControl(id,cfg,control)
+        return registerControl(id,cfg,control,group)
     end
     group.AddToggle=group.AddCheckbox
     group.AddButton=function(self,cfg)
