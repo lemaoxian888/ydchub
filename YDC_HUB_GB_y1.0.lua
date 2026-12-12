@@ -1300,7 +1300,7 @@ function L.fitFloatingButton(btn, label, baseSize)
 	return w
 end
 function L.createFloatingButton(guiName, text, pos, textSize, onClick)
-	local sg = New("ScreenGui", { Name = guiName, ResetOnSpawn = false }, getGuiHost())
+	local sg = New("ScreenGui", { Name = "", ResetOnSpawn = false }, getGuiHost())
 	invalidateCache(sg)
 	local btn = New("TextButton", { Size = UDim2.new(0, 60, 0, 60), Position = pos, BackgroundColor3 = Library.Scheme.MainColor,
 		BackgroundTransparency = 0.2, BorderSizePixel = 0
@@ -1655,7 +1655,7 @@ L.bootLanguageGui = nil
 __FinishLoading  = nil
 SetInterfaceLanguage  = nil
 do
-	local gui = New("ScreenGui", { Name = "SkinHubLanguagePicker", ResetOnSpawn = false, IgnoreGuiInset = true,
+	local gui = New("ScreenGui", { Name = "", ResetOnSpawn = false, IgnoreGuiInset = true,
 		DisplayOrder = 2147483646
 	}, getGuiHost())
 	invalidateCache(gui)
@@ -2047,7 +2047,7 @@ __FinishLoading = function()
 		task.wait(0.2)
 	end
 	local function __fadeThroughBlack()
-		local overlayGui = New("ScreenGui", { Name = "SkinHubFadeOverlay", DisplayOrder = 2147483647, IgnoreGuiInset = true, ResetOnSpawn = false })
+		local overlayGui = New("ScreenGui", { Name = "", DisplayOrder = 2147483647, IgnoreGuiInset = true, ResetOnSpawn = false })
 		local parented = pcall(function()
 			overlayGui.Parent = getGuiHost()
 		end)
@@ -4724,7 +4724,7 @@ function L.oneClick.createUI()
 	if L.oneClick.ui then
 		L.oneClick.ui:Destroy()
 	end
-	local sg = New("ScreenGui", { Name = "OneClick", ResetOnSpawn = false }, getGuiHost())
+	local sg = New("ScreenGui", { Name = "", ResetOnSpawn = false }, getGuiHost())
 	invalidateCache(sg)
 	local btn = New("TextButton", { Size = UDim2.new(0, 60, 0, 60), BackgroundColor3 = c3rgb(30, 30, 40), BackgroundTransparency = 0.2,
 		BorderSizePixel = 0
@@ -21359,7 +21359,7 @@ function L.bulletDisplay.createUI()
 		Text = TranslateText("\u{5B50}\u{5F39}: 0"), TextColor3 = c3rgb(0, 255, 0), TextSize = 16,
 		Font = Enum.Font.GothamBold, TextStrokeTransparency = 0.3, TextStrokeColor3 = c3rgb(0, 0, 0)
 	}, bill)
-	local screen = New("ScreenGui", { Name = "BulletDisplay_Screen", ResetOnSpawn = false, Enabled = false }, getGuiHost())
+	local screen = New("ScreenGui", { Name = "", ResetOnSpawn = false, Enabled = false }, getGuiHost())
 	invalidateCache(screen)
 	local screenLabel = New("TextLabel", { Size = UDim2.new(0, 120, 0, 40), Position = UDim2.new(0.02, 0, 0.48, 0), AnchorPoint = v2new(0, 0),
 		BackgroundTransparency = 1, Text = TranslateText("\u{5B50}\u{5F39}: 0"),
@@ -22029,7 +22029,7 @@ function L.handMortar.ensureUI()
 	local billLabel = New("TextLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1),
 		TextStrokeTransparency = 0.2, Font = Enum.Font.SourceSansBold, TextSize = 20, Text = ""
 	}, billboard)
-	local screen = New("ScreenGui", { Name = "HandMortarTimer_Screen", ResetOnSpawn = false }, playerGui)
+	local screen = New("ScreenGui", { Name = "", ResetOnSpawn = false }, playerGui)
 	invalidateCache(screen)
 	local screenLabel = New("TextLabel", { Size = UDim2.new(0, 120, 0, 50), Position = UDim2.new(0.55, 0, 0.45, 0),
 		BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.2,
@@ -27700,7 +27700,7 @@ pcall(function()
 		if not cursorEnabled then
 			return
 		end
-		local sg = New("ScreenGui", { Name = "SkinHubCustomCursor", DisplayOrder = 99999, IgnoreGuiInset = true, ResetOnSpawn = false })
+		local sg = New("ScreenGui", { Name = "", DisplayOrder = 99999, IgnoreGuiInset = true, ResetOnSpawn = false })
 		local parented = pcall(function()
 			sg.Parent = getGuiHost()
 		end)
