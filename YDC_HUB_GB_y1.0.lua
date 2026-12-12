@@ -1624,7 +1624,7 @@ L.bootLanguage="中文"
 L.bootLanguagePicked=true
 L.bootLanguageGui=nil
 __FinishLoading=function() end
-function  L.bootLanguageGui=nil end
+L.bootLanguageGui=nil
 function L.stopLoadingGradients()
     if L._loadingGradientConn then pcall(function() L._loadingGradientConn:Disconnect() end) end
     L._loadingGradientConn=nil
