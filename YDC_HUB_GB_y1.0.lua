@@ -1695,7 +1695,12 @@ local function adaptGroup(tab)
     group.AddToggle=group.AddCheckbox
     group.AddButton=function(self,cfg)
         cfg=cfg or {}
-        return tab:Button({Title=cfg.Text or cfg.Title or "按钮",Description=cfg.Description,Callback=cfg.Func or cfg.Callback or function() end})
+        local control=tab:Button({Title=cfg.Text or cfg.Title or "按钮",Description=cfg.Description,Callback=cfg.Func or cfg.Callback or function() end})
+        -- GB legacy buttons may chain :AddSettings() to place related controls below.
+        return {
+            Control=control,
+            AddSettings=function() return group end
+        }
     end
     group.AddSlider=function(self,id,cfg)
         cfg=cfg or {}
