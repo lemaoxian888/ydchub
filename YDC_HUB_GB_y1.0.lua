@@ -1727,8 +1727,8 @@ local function adaptGroup(tab)
     end
     group.AddColorPicker=function(self,id,cfg)
         cfg=cfg or {}
-        local c=tab:Colorpicker({Title=cfg.Text or id,Default=cfg.Default or Color3.new(1,1,1),Callback=cfg.Callback or function() end})
-        Options[id]=c; return c
+        local c=tab:Colorpicker({Title=cfg.Text or cfg.Title or id,Default=cfg.Default or Color3.new(1,1,1),Callback=cfg.Callback or function() end})
+        return registerControl(id,cfg,c,group)
     end
     group.AddKeyPicker=function(self,id,cfg)
         cfg=cfg or {}
