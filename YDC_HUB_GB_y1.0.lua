@@ -2100,8 +2100,10 @@ do
 		Image = "rbxasset://textures/ui/iconAssetMissing.png", ScaleType = Enum.ScaleType.Crop,
 		BorderColor3 = c3rgb(0, 0, 0)
 	}, avatarCard)
-	if L.profileInfo.avatarUrl ~= "" then
-		avatarImage.Image = L.profileInfo.avatarUrl
+	local profileInfo = type(L.profileInfo) == "table" and L.profileInfo or {}
+	local avatarUrl = type(profileInfo.avatarUrl) == "string" and profileInfo.avatarUrl or ""
+	if avatarUrl ~= "" then
+		avatarImage.Image = avatarUrl
 	end
 	New("UICorner", { CornerRadius = UDim.new(0, 8) }, avatarImage)
 	New("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0,
