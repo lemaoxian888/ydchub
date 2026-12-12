@@ -2030,11 +2030,6 @@ __FinishLoading = function()
 		__notifyLoadComplete()
 	end)
 end
-task.defer(function()
-	if type(__FinishLoading) == "function" then
-		__FinishLoading()
-	end
-end)
 THEME = { Bg = c3rgb(10, 15, 23), Main = c3rgb(23, 34, 48), Accent = c3rgb(214, 64, 72),
 	Hit = c3rgb(126, 214, 196), Outline = c3rgb(158, 118, 60), Dark = c3rgb(6, 9, 14),
 	Text = c3rgb(240, 244, 250), White = Color3.new(1, 1, 1)
@@ -27800,6 +27795,11 @@ task.defer(function()
 		end)
 	end
 	SetInterfaceLanguage(language)
+end)
+task.defer(function()
+	if type(__FinishLoading) == "function" then
+		__FinishLoading()
+	end
 end)
 local function playIdentityAnimation()
 	local char = LocalPlayer.Character
