@@ -1650,63 +1650,11 @@ task.defer(function()
 	pcall(__StyleLoadingDesc)
 end)
 L.bootLanguage = "\u{4E2D}\u{6587}"
-L.bootLanguagePicked = false
+L.bootLanguagePicked = true
 L.bootLanguageGui = nil
-__FinishLoading  = nil
-SetInterfaceLanguage  = nil
-do
-	local gui = New("ScreenGui", { Name = "", ResetOnSpawn = false, IgnoreGuiInset = true,
-		DisplayOrder = 2147483646
-	}, getGuiHost())
-	invalidateCache(gui)
-	local frame = New("Frame", { AnchorPoint = v2new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.new(0, 280, 0, 76),
-		BackgroundColor3 = c3rgb(11, 11, 14), BackgroundTransparency = 0.15, BorderSizePixel = 0
-	}, gui)
-	New("UICorner", { CornerRadius = UDim.new(0, 10) }, frame)
-	New("UIStroke", { Color = c3rgb(42, 42, 50), Thickness = 1.5 }, frame)
-	New("TextLabel", { BackgroundTransparency = 1, Position = UDim2.new(0, 0, 0, 4), Size = UDim2.new(1, 0, 0, 20),
-		Font = Enum.Font.GothamBold, Text = "\u{8BED}\u{8A00} / Language", TextColor3 = Color3.new(1, 1, 1),
-		TextSize = 14
-	}, frame)
-	local buttons = {}
-	local function refreshButtons()
-		for language, button in buttons do
-			if language == L.bootLanguage then
-				button.BackgroundColor3 = c3rgb(225, 225, 232)
-				button.TextColor3 = c3rgb(4, 8, 16)
-			else
-				button.BackgroundColor3 = c3rgb(24, 24, 29)
-				button.TextColor3 = Color3.new(1, 1, 1)
-			end
-		end
-	end
-	local function makeButton(language, xOffset)
-		local button = New("TextButton", { Position = UDim2.new(0, xOffset, 0, 30), Size = UDim2.new(0, 128, 0, 36),
-			Font = Enum.Font.GothamBold, Text = language, TextSize = 15, BorderSizePixel = 0
-		}, frame)
-		New("UICorner", { CornerRadius = UDim.new(0, 8) }, button)
-		L.track(button.MouseButton1Click:Connect(function()
-			L.bootLanguage = language
-			L.bootLanguagePicked = true
-			refreshButtons()
-			if type(__FinishLoading) == "function" then
-				task.defer(__FinishLoading)
-			end
-		end))
-		buttons[language] = button
-	end
-	makeButton("\u{4E2D}\u{6587}", 8)
-	makeButton("English", 144)
-	refreshButtons()
-	L.bootLanguageGui = gui
-end
+__FinishLoading = nil
+SetInterfaceLanguage = nil
 function L.destroyBootLanguagePicker()
-	if L.bootLanguageGui == nil then
-		return
-	end
-	pcall(function()
-		L.bootLanguageGui:Destroy()
-	end)
 	L.bootLanguageGui = nil
 end
 do
@@ -1988,8 +1936,8 @@ task.spawn(function()
 	end
 	__loadProgress = __loadTarget
 	Loading:SetCurrentStep(90)
-	Loading:SetMessage("\u{8BF7}\u{9009}\u{62E9}\u{8BED}\u{8A00}")
-	Loading:SetDescription("Please select your language")
+	Loading:SetMessage("\u{6B63}\u{5728}\u{5B8C}\u{6210}\u{52A0}\u{8F7D}")
+	Loading:SetDescription("\u{8BF7}\u{7A0D}\u{5019}...")
 	pcall(__StyleLoadingDesc)
 
 	-- Avatar, thumbnail preload and the place name are three network round
@@ -2082,6 +2030,11 @@ __FinishLoading = function()
 		__notifyLoadComplete()
 	end)
 end
+task.defer(function()
+	if type(__FinishLoading) == "function" then
+		__FinishLoading()
+	end
+end)
 THEME = { Bg = c3rgb(10, 15, 23), Main = c3rgb(23, 34, 48), Accent = c3rgb(214, 64, 72),
 	Hit = c3rgb(126, 214, 196), Outline = c3rgb(158, 118, 60), Dark = c3rgb(6, 9, 14),
 	Text = c3rgb(240, 244, 250), White = Color3.new(1, 1, 1)
@@ -3079,6 +3032,7 @@ TranslateInstance = function(instance, language)
 	end
 end
 SetInterfaceLanguage = function(language)
+	language = "\u{4E2D}\u{6587}"
 	InterfaceLanguage = language
 	for _, root in GetInterfaceRoots() do
 		for _, instance in root:GetDescendants() do
@@ -27346,7 +27300,7 @@ local REGION_LABELS = {
 	end
 end
 local MenuGroup = Tabs.Settings:AddGroupbox({ Side = "Left", Name = "\u{83DC}\u{5355}" })
-MenuGroup:AddDropdown("InterfaceLanguage", { Text = "\u{8BED}\u{8A00} / Language", Values = { "\u{4E2D}\u{6587}", "English" }, Default = 1,
+MenuGroup:AddDropdown("InterfaceLanguage", { Text = "\u{8BED}\u{8A00}", Values = { "\u{4E2D}\u{6587}" }, Default = 1,
 	["Callback"] = function(value)
 		SetInterfaceLanguage(value)
 	end
