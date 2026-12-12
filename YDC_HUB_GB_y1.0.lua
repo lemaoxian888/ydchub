@@ -1265,7 +1265,7 @@ function L.getESPTagHolder()
 	L.espTagHolder = pg:FindFirstChild("SkinHubESPTags")
 	if not L.espTagHolder then
 		L.espTagHolder = Instance.new("ScreenGui")
-		L.espTagHolder.Name = "SkinHubESPTags"
+		L.espTagHolder.Name = ""
 		L.espTagHolder.ResetOnSpawn = false
 		L.espTagHolder.IgnoreGuiInset = true
 		L.espTagHolder.DisplayOrder = 500
@@ -5026,7 +5026,7 @@ function L.flyAway.Start()
 	    if FlyAway.screenGui then FlyAway.screenGui:Destroy() end
 
 	    local gui = Instance.new("ScreenGui")
-	    gui.Name = "碰UI"
+	    gui.Name = ""
 	    gui.ResetOnSpawn = false
 	    gui.Parent = getGuiHost()
 	    invalidateCache(gui)
@@ -15333,7 +15333,7 @@ AnimsLeftGroup:AddCheckbox("AnimBoxerToggle", { Text = "\u{62F3}\u{51FB}\u{624B}
 					L.boxerUI:Destroy()
 				end
 				L.boxerUI = Instance.new("ScreenGui")
-				L.boxerUI.Name = "BoxerUI"
+				L.boxerUI.Name = ""
 				L.boxerUI.ResetOnSpawn = false
 				L.boxerUI.Parent = getGuiHost()
 				invalidateCache(L.boxerUI)
@@ -15492,7 +15492,7 @@ AnimsLeftGroup:AddCheckbox("AnimBoxerUIToggle", { Text = "\u{663E}\u{793A}\u{62F
 						return
 					end
 					L.boxerUI = Instance.new("ScreenGui")
-					L.boxerUI.Name = "BoxerUI"
+					L.boxerUI.Name = ""
 					L.boxerUI.ResetOnSpawn = false
 					L.boxerUI.Parent = getGuiHost()
 				invalidateCache(L.boxerUI)
@@ -15869,7 +15869,7 @@ function L.FlyNew()
 	local SPEED_BG = Color3.fromRGB(42, 42, 50)
 
 	local ScreenGui = Instance.new("ScreenGui")
-	ScreenGui.Name = "NewFlightUI"
+	ScreenGui.Name = ""
 	ScreenGui.Parent = pgui
 	invalidateCache(ScreenGui)
 	ScreenGui.ResetOnSpawn = false
@@ -16066,7 +16066,7 @@ function L.FlyOriginal()
 	local SPEED_BG = Color3.fromRGB(42, 42, 50)
 
 	local ScreenGui = Instance.new("ScreenGui")
-	ScreenGui.Name = "OriginalFlightUI"
+	ScreenGui.Name = ""
 	ScreenGui.Parent = pgui
 	invalidateCache(ScreenGui)
 	ScreenGui.ResetOnSpawn = false
@@ -16575,7 +16575,7 @@ function L.FlyAnimation()
 	local SPEED_BG = Color3.fromRGB(42, 42, 50)
 
 	local ScreenGui = Instance.new("ScreenGui")
-	ScreenGui.Name = "OriginalFlightUI"
+	ScreenGui.Name = ""
 	ScreenGui.Parent = pgui
 	invalidateCache(ScreenGui)
 	ScreenGui.ResetOnSpawn = false
@@ -21699,7 +21699,7 @@ function L.pingDisplay.start()
 		return
 	end
 	L.pingDisplay.gui = Instance.new("ScreenGui")
-	L.pingDisplay.gui.Name = "PingDisplay"
+	L.pingDisplay.gui.Name = ""
 	L.pingDisplay.gui.ResetOnSpawn = false
 	L.pingDisplay.gui.Parent = getGuiHost()
 	invalidateCache(L.pingDisplay.gui)
