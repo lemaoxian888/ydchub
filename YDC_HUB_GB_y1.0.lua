@@ -27670,7 +27670,7 @@ pcall(function()
 			end
 			if url ~= "" then
 				pcall(function()
-					Window:SetBackgroundImage(url)
+					-- Background image application disabled in YDC HUB GB
 				end)
 			end
 		end
@@ -28249,8 +28249,7 @@ task.defer(function()
 	if not gui then return end
 	for _, obj in ipairs(gui:GetDescendants()) do
 		if (obj:IsA("TextButton") or obj:IsA("TextLabel")) and excluded[obj.Text] then
-			local p = obj.Parent
-			if p and p:IsA("GuiObject") then p.Visible = false else obj.Visible = false end
+			obj.Visible = false
 		end
 	end
 end)
@@ -28407,11 +28406,15 @@ pcall(function()
 		b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(235,235,243)
 		b.TextSize=10;b.TextTruncate=Enum.TextTruncate.AtEnd;b.Text="未设置";b.Parent=panel;buttons[i]=b
 		b.MouseButton1Click:Connect(function()
+			if editing then
+				editSlot=i
+				local p=panel.AbsolutePosition
+				picker.Position=UDim2.fromOffset(math.max(8,p.X-184),math.max(8,p.Y))
+				picker.Visible=true
+				return
+			end
 			local item=slots[i]
 			if item and item.toggle and not item.toggle.Destroyed then pcall(function()item.toggle:SetValue(not item.toggle.Value)end);refresh() end
-		end)
-		b.MouseButton2Click:Connect(function()
-			if editing then editSlot=i;local p=panel.AbsolutePosition;picker.Position=UDim2.fromOffset(math.max(8,p.X-184),math.max(8,p.Y));picker.Visible=true end
 		end)
 	end
 	edit.MouseButton1Click:Connect(function()editing=not editing;edit.Text=editing and "完成" or "编辑";if not editing then picker.Visible=false end end)
