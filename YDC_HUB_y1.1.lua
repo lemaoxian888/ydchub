@@ -2196,41 +2196,7 @@ local function createMainWindow()
 })
 	local mainFrame = mainWindow.UIElements.Main
 	if mainFrame then
-pcall(function()
-    local url = "https://cdn.html2.link/images/cLNzXwwC5UiqOo7NtsFpG/f-W-Df324fVF44b5HsCQk.png"
-
-    assert(type(writefile) == "function", "不支持文件写入")
-
-    local data = game:HttpGet(url)
-    assert(type(data) == "string" and #data > 0, "图片下载失败")
-
-    writefile("YDC_HUB_bg.jpg", data)
-
-    local assetLoader = getcustomasset or getsynasset
-    assert(type(assetLoader) == "function", "不支持本地图片加载")
-
-    local bg = Instance.new("ImageLabel")
-    bg.Name = "YDC_CustomBackground"
-    bg.Size = UDim2.fromScale(1, 1)
-    bg.Position = UDim2.fromScale(0, 0)
-    bg.BackgroundTransparency = 1
-    bg.Image = assetLoader("YDC_HUB_bg.jpg")
-    bg.ImageTransparency = 0
-    bg.ScaleType = Enum.ScaleType.Crop
-    bg.ZIndex = 0
-    bg.Parent = mainFrame
-
-    local brighten = Instance.new("Frame")
-    brighten.Name = "YDC_BackgroundBrighten"
-    brighten.Size = UDim2.fromScale(1, 1)
-    brighten.Position = UDim2.fromScale(0, 0)
-    brighten.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    brighten.BackgroundTransparency = 0.58
-    brighten.BorderSizePixel = 0
-    brighten.ZIndex = 1
-    brighten.Parent = bg
-end)
-		mainFrame.BackgroundTransparency = 1
+		mainFrame.BackgroundTransparency = 0
 		for _, obj in ipairs(Gui:GetDescendants()) do
 			if obj:IsA("UICorner") then
 				obj.CornerRadius = UDim.new(0, 0)
