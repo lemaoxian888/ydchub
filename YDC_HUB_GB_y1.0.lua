@@ -1679,6 +1679,18 @@ end
 local function registerControl(id,cfg,control,group)
     local entry={Value=cfg.Default,Text=cfg.Text or cfg.Title or id,Parent=group,Destroyed=false,
         AddSettings=function() return group end,
+        AddColorPicker=function(self,colorId,colorCfg)
+            if group and type(group.AddColorPicker)=="function" then
+                return group:AddColorPicker(colorId,colorCfg)
+            end
+            return nil
+        end,
+        AddSlider=function(self,sliderId,sliderCfg)
+            if group and type(group.AddSlider)=="function" then
+                return group:AddSlider(sliderId,sliderCfg)
+            end
+            return nil
+        end,
         AddKeyPicker=function(self,keyId,keyCfg)
             local key
             pcall(function() key=group.Tab:Keybind({Title=(keyCfg and keyCfg.Text) or self.Text,Default=keyCfg and keyCfg.Default,Callback=keyCfg and keyCfg.Callback}) end)
