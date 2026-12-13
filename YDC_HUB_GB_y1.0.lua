@@ -26001,15 +26001,7 @@ do
 		end)
 	end
 end
-MenuGroup:AddCheckbox("KeybindBarToggle", { Text = "\u{542F}\u{7528}\u{5FEB}\u{6377}\u{680F} / Keybind Bar", Default = false,
-	["Callback"] = function(Value)
-		pcall(function()
-			if Library.KeybindFrame then
-				Library.KeybindFrame.Visible = Value
-			end
-		end)
-	end
-})
+
 table.insert(L._unloadHandlers, function()
 	L.sharedClear("SkinHubLoaded")
 	L.sharedClear("SkinHubInstance")
@@ -26878,63 +26870,6 @@ local function ownerTab(obj)
 	return tab
 end
 pcall(function()
-	for idx, toggle in Toggles do
-		local parent = toggle.Parent
-		if idx and parent and not toggle.Destroyed and not skipGroups[parent] then
-			local tab = ownerTab(parent)
-			if tab and not skipTabs[tab] then
-				local real = toggle.Value
-				toggle.Value = false
-				local ok = pcall(function()
-					toggle:AddKeyPicker(idx .. "Keybind", { Text = toggle.Text, Mode = "Toggle", SyncToggleState = true })
-				end)
-				toggle.Value = real
-				if ok then
-					local keybind = Options[idx .. "Keybind"]
-					if keybind then
-						keybind.Toggled = real
-						keybind:Update()
-						local row = Library.KeybindToggles[#Library.KeybindToggles]
-						local fromBar = false
-						local pinned = false
-						local function apply(v, bar)
-							if v then
-								pinned = false
-								keybind.MenuVisible = true
-								if row then row:SetVisibility(true) end
-							elseif bar then
-								pinned = true
-							elseif not pinned then
-								keybind.MenuVisible = false
-								if row then row:SetVisibility(false) end
-							end
-						end
-						local origSetValue = toggle.SetValue
-						if origSetValue then
-							toggle.SetValue = function(self, v)
-								local bar = fromBar
-								fromBar = false
-								origSetValue(self, v)
-								apply(v, bar)
-							end
-						end
-						local origDoClick = keybind.DoClick
-						if origDoClick then
-							keybind.DoClick = function(...)
-								fromBar = true
-								return origDoClick(...)
-							end
-						end
-						keybind.MenuVisible = false
-						if row then row:SetVisibility(false) end
-					end
-				end
-			end
-		end
-	end
-end)
-
-pcall(function()
 	local Players=game:GetService("Players")
 	local UIS=game:GetService("UserInputService")
 	local lp=Players.LocalPlayer
@@ -26945,6 +26880,8 @@ pcall(function()
 	sg.Name=""
 	sg.ResetOnSpawn=false
 	sg.DisplayOrder=10020
+	sg.IgnoreGuiInset=true
+	sg.Enabled=true
 	sg.Parent=host
 	local panel=Instance.new("Frame")
 	panel.Name="YDC_GB_QuickDock"
@@ -26956,6 +26893,7 @@ pcall(function()
 	panel.BackgroundTransparency=0.16
 	panel.BorderSizePixel=0
 	panel.Active=true
+	panel.ZIndex=100
 	panel.Parent=sg
 	local st=Instance.new("UIStroke")
 	st.Color=Color3.fromRGB(125,90,255)
@@ -27049,7 +26987,7 @@ pcall(function()
 		end
 	end)
 	refresh()
-	TASK.spawn(function()while sg.Parent do refresh();TASK.wait(0.35)end end)
+	task.spawn(function() while sg.Parent do refresh(); task.wait(0.35) end end)
 end)
 
 for _, opt in Options do
