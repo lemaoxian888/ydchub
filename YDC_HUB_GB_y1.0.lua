@@ -1664,9 +1664,7 @@ local function makeHiddenGroup()
     local function dummy(id,cfg)
         local entry={Value=(cfg and cfg.Default) or false,Text=(cfg and cfg.Text) or id,Parent=h,Destroyed=false,
             AddSettings=function() return h end,AddKeyPicker=function() return dummy(nil,{}) end,
-            SetValue=function(self,v) self.Value=v end,
-            SetText=function(self,v) self.Text=tostring(v or "") end,
-            OnChanged=function() end}
+            SetValue=function(self,v) self.Value=v end,OnChanged=function() end}
         if id then Options[id]=entry end
         return entry
     end
@@ -26395,12 +26393,23 @@ pcall(function()
 		end)
 	end)
 end)
-Library.CornerRadius = 0
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+SaveManager:IgnoreThemeSettings()
+ThemeManager:SetFolder("MyScriptTheme")
+SaveManager:SetFolder("SkinHub")
 pcall(function()
-	if Library.UpdateColorsUsingRegistry then
-		Library:UpdateColorsUsingRegistry()
-	end
+	ThemeManager:SetDefaultTheme({ FontColor = "ffffff", MainColor = "18181d", AccentColor = "e1e1e8", BackgroundColor = "0b0b0e",
+		OutlineColor = "2a2a32", BackgroundImage = "", FontFace = "RobotoMono"
+	})
 end)
+SaveManager:BuildConfigSection(Tabs.Settings)
+ThemeManager:ApplyToTab(Tabs.Settings)
+Library.CornerRadius = 10
+if Options.FontFace then
+	Options.FontFace:SetValue("RobotoMono")
+end
+Library:UpdateColorsUsingRegistry()
 function L.fixInputColors(root)
 	local rootValVal = root or Library and Library.ScreenGui
 	root = rootValVal
@@ -26882,202 +26891,6 @@ task.defer(function()
 		end
 	end
 end)
-local function ownerTab(obj)
-	local tab = obj and obj.Tab
-	for _ = 1, 3 do
-		if not tab or not tab.Tab then
-			break
-		end
-		tab = tab.Tab
-	end
-	return tab
-end
-for idx, toggle in Toggles do
-	local parent = toggle.Parent
-	if idx and parent and not toggle.Destroyed and not skipGroups[parent] then
-		local tab = ownerTab(parent)
-		if tab and not skipTabs[tab] then
-			local real = toggle.Value
-			toggle.Value = false
-			local ok = pcall(function()
-				toggle:AddKeyPicker(idx .. "Keybind", { Text = toggle.Text, Mode = "Toggle", SyncToggleState = true })
-			end)
-			toggle.Value = real
-			if ok then
-				local keybind = Options[idx .. "Keybind"]
-				if keybind then
-					keybind.Toggled = real
-					keybind:Update()
-					local row = Library.KeybindToggles[#Library.KeybindToggles]
-					local fromBar = false
-					local pinned = false
-					local function apply(v, bar)
-						if v then
-							pinned = false
-							keybind.MenuVisible = true
-							if row then row:SetVisibility(true) end
-						elseif bar then
-							pinned = true
-						elseif not pinned then
-							keybind.MenuVisible = false
-							if row then row:SetVisibility(false) end
-						end
-					end
-					local origSetValue = toggle.SetValue
-					if origSetValue then
-						toggle.SetValue = function(self, v)
-							local bar = fromBar
-							fromBar = false
-							origSetValue(self, v)
-							apply(v, bar)
-						end
-					end
-					local origDoClick = keybind.DoClick
-					if origDoClick then
-						keybind.DoClick = function(...)
-							fromBar = true
-							return origDoClick(...)
-						end
-					end
-					keybind.MenuVisible = false
-					if row then row:SetVisibility(false) end
-				end
-			end
-		end
-	end
-end
-
-pcall(function()
-	local Players=game:GetService("Players")
-	local UIS=game:GetService("UserInputService")
-	local lp=Players.LocalPlayer
-	local host=(Library.ScreenGui and Library.ScreenGui.Parent) or (lp and lp:FindFirstChildOfClass("PlayerGui")) or game:GetService("CoreGui")
-	local old=host:FindFirstChild("YDC_GB_QuickDock")
-	if old then old:Destroy() end
-	local sg=Instance.new("ScreenGui")
-	sg.Name=""
-	sg.ResetOnSpawn=false
-	sg.DisplayOrder=10020
-	sg.Parent=host
-	local panel=Instance.new("Frame")
-	panel.Name="YDC_GB_QuickDock"
-	panel.Size=UDim2.fromOffset(132,0)
-	panel.AutomaticSize=Enum.AutomaticSize.Y
-	panel.Position=UDim2.new(1,-12,0,130)
-	panel.AnchorPoint=Vector2.new(1,0)
-	panel.BackgroundColor3=Color3.fromRGB(12,12,17)
-	panel.BackgroundTransparency=0.16
-	panel.BorderSizePixel=0
-	panel.Active=true
-	panel.Parent=sg
-	local st=Instance.new("UIStroke")
-	st.Color=Color3.fromRGB(125,90,255)
-	st.Transparency=0.22
-	st.Parent=panel
-	local pd=Instance.new("UIPadding")
-	pd.PaddingTop=UDim.new(0,6);pd.PaddingBottom=UDim.new(0,6);pd.PaddingLeft=UDim.new(0,6);pd.PaddingRight=UDim.new(0,6);pd.Parent=panel
-	local ll=Instance.new("UIListLayout")
-	ll.Padding=UDim.new(0,4);ll.SortOrder=Enum.SortOrder.LayoutOrder;ll.Parent=panel
-	local header=Instance.new("Frame")
-	header.Size=UDim2.new(1,0,0,25);header.BackgroundTransparency=1;header.LayoutOrder=0;header.Parent=panel
-	local title=Instance.new("TextLabel")
-	title.Size=UDim2.new(1,-76,1,0);title.BackgroundTransparency=1;title.Font=Enum.Font.GothamSemibold
-	title.Text="YDC 快捷方式";title.TextColor3=Color3.fromRGB(240,240,248);title.TextSize=10
-	title.TextXAlignment=Enum.TextXAlignment.Left;title.Parent=header
-	local function headBtn(txt,x)
-		local b=Instance.new("TextButton");b.Size=UDim2.fromOffset(34,22);b.Position=UDim2.new(1,x,0,1)
-		b.BackgroundColor3=Color3.fromRGB(39,39,52);b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium
-		b.Text=txt;b.TextColor3=Color3.fromRGB(235,235,245);b.TextSize=9;b.Parent=header;return b
-	end
-	local edit=headBtn("编辑",-72);local lock=headBtn("锁定",-36)
-	local items={}
-	for id,toggle in pairs(Toggles) do
-		if type(toggle)=="table" and not toggle.Destroyed and toggle.Parent then
-			local tab=ownerTab(toggle.Parent)
-			if tab and not skipTabs[tab] and not skipGroups[toggle.Parent] then
-				items[#items+1]={id=id,toggle=toggle,name=tostring(toggle.Text or id)}
-			end
-		end
-	end
-	table.sort(items,function(a,b)return a.name<b.name end)
-	local slots,buttons={},{}
-	for i=1,math.min(4,#items) do slots[i]=items[i] end
-	local editing,locked,editSlot=false,false,nil
-	local function refresh()
-		for i,b in ipairs(buttons) do
-			local item=slots[i]
-			if item and item.toggle and not item.toggle.Destroyed then
-				local on=item.toggle.Value==true
-				b.Text=item.name..(on and " · 开" or " · 关")
-				b.BackgroundColor3=on and Color3.fromRGB(62,48,105) or Color3.fromRGB(36,36,48)
-			else b.Text="未设置" end
-		end
-	end
-	local picker=Instance.new("ScrollingFrame")
-	picker.Size=UDim2.fromOffset(178,210);picker.BackgroundColor3=Color3.fromRGB(13,13,19);picker.BorderSizePixel=0
-	picker.ScrollBarThickness=3;picker.Visible=false;picker.ZIndex=30;picker.Parent=sg
-	local ps=Instance.new("UIStroke");ps.Color=Color3.fromRGB(125,90,255);ps.Parent=picker
-	local pl=Instance.new("UIListLayout");pl.Padding=UDim.new(0,2);pl.Parent=picker
-	picker.CanvasSize=UDim2.new(0,0,0,#items*27)
-	for i,item in ipairs(items) do
-		local option=Instance.new("TextButton")
-		option.Size=UDim2.new(1,-6,0,25);option.Position=UDim2.fromOffset(3,0);option.LayoutOrder=i
-		option.BackgroundColor3=Color3.fromRGB(35,35,47);option.BorderSizePixel=0;option.Font=Enum.Font.Gotham
-		option.Text=item.name;option.TextColor3=Color3.fromRGB(235,235,243);option.TextSize=9
-		option.TextTruncate=Enum.TextTruncate.AtEnd;option.Parent=picker
-		option.MouseButton1Click:Connect(function()
-			if editing and editSlot then slots[editSlot]=item;picker.Visible=false;editSlot=nil;refresh() end
-		end)
-	end
-	for i=1,4 do
-		local b=Instance.new("TextButton")
-		b.Size=UDim2.new(1,0,0,27);b.LayoutOrder=i;b.BackgroundColor3=Color3.fromRGB(36,36,48)
-		b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(235,235,243)
-		b.TextSize=10;b.TextTruncate=Enum.TextTruncate.AtEnd;b.Text="未设置";b.Parent=panel;buttons[i]=b
-		b.MouseButton1Click:Connect(function()
-			if editing then
-				editSlot=i
-				local p=panel.AbsolutePosition
-				picker.Position=UDim2.fromOffset(math.max(8,p.X-184),math.max(8,p.Y))
-				picker.Visible=true
-				return
-			end
-			local item=slots[i]
-			if item and item.toggle and not item.toggle.Destroyed then pcall(function()item.toggle:SetValue(not item.toggle.Value)end);refresh() end
-		end)
-	end
-	edit.MouseButton1Click:Connect(function()editing=not editing;edit.Text=editing and "完成" or "编辑";if not editing then picker.Visible=false end end)
-	lock.MouseButton1Click:Connect(function()locked=not locked;lock.Text=locked and "已锁" or "锁定" end)
-	local dragging,dragStart,startPos=false,nil,nil
-	header.InputBegan:Connect(function(input)
-		if locked then return end
-		if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
-			dragging=true;dragStart=input.Position;startPos=panel.Position
-			input.Changed:Connect(function()if input.UserInputState==Enum.UserInputState.End then dragging=false end end)
-		end
-	end)
-	UIS.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then
-			local d=input.Position-dragStart;panel.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y)
-		end
-	end)
-	refresh()
-	TASK.spawn(function()while sg.Parent do refresh();TASK.wait(0.35)end end)
-end)
-
-for _, opt in Options do
-	if type(opt) == "table" and opt.Type == "KeyPicker" and not opt.SkinHubBlankNone then
-		opt.SkinHubBlankNone = true
-		local update = opt.Update
-		function opt.Update(self, ...)
-			if self.Value == "None" then
-				self.DisplayValue = ""
-			end
-			return update(self, ...)
-		end
-		opt:Update()
-	end
-end
 pcall(function()
 	do
 		local OnCharAdded = L.onCharacterAdded
