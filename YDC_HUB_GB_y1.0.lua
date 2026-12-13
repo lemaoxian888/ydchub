@@ -1646,8 +1646,14 @@ mainWindow=WindUI:CreateWindow({
 Window=mainWindow
 Window.SetCompact=function() end
 pcall(function()
-    mainWindow:EditOpenButton({Title="YDC HUB · GB",Enabled=true,CornerRadius=UDim.new(0,0),
-        StrokeThickness=1,Color=ColorSequence.new(Color3.fromRGB(125,90,255))})
+    mainWindow:EditOpenButton({
+        Title = "YDC HUB · GB",
+        Enabled = true,
+        CornerRadius = UDim.new(0, 0),
+        StrokeThickness = 1,
+        Color = ColorSequence.new(Color3.fromRGB(125, 135, 145)),
+        Draggable = false,
+    })
 end)
 Library.ScreenGui=mainWindow.Parent
 Library.Window={MainFrame=(mainWindow.UIElements and mainWindow.UIElements.Main) or nil}
