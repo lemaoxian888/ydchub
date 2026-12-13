@@ -26785,175 +26785,206 @@ Library:OnUnload(function()
 		pcall(fn)
 	end
 end)
-local skipTabs = { [Tabs.Home] = true, [Tabs.Anims] = true, [Tabs.Misc] = true, [Tabs.Server] = true, [Tabs.Settings] = true }
-local skipGroups = { [PvpGroup] = true, [RightGroup] = true }
-task.spawn(function()
-	pcall(function()
-		local Players = game:GetService("Players")
-		local UIS = game:GetService("UserInputService")
-		local player = Players.LocalPlayer
-		if not player then return end
-		local host = player:WaitForChild("PlayerGui")
-		local old = host:FindFirstChild("YDC_GB_QuickDock")
-		if old then old:Destroy() end
-		local gui = Instance.new("ScreenGui")
-		gui.Name = ""
-		gui.ResetOnSpawn = false
-		gui.IgnoreGuiInset = true
-		gui.DisplayOrder = 10020
-		gui.Parent = host
-		local panel = Instance.new("Frame")
-		panel.Name = "YDC_GB_QuickDock"
-		panel.Size = UDim2.fromOffset(126, 145)
-		panel.Position = UDim2.new(1, -12, 0, 130)
-		panel.AnchorPoint = Vector2.new(1, 0)
-		panel.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
-		panel.BackgroundTransparency = 0.34
-		panel.BorderSizePixel = 0
-		panel.Active = true
-		panel.Parent = gui
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Color3.fromRGB(145, 153, 163)
-		stroke.Transparency = 0.38
-		stroke.Parent = panel
-		local title = Instance.new("TextLabel")
-		title.Size = UDim2.new(1, -72, 0, 27)
-		title.Position = UDim2.fromOffset(6, 0)
-		title.BackgroundTransparency = 1
-		title.Font = Enum.Font.GothamMedium
-		title.Text = "快捷方式"
-		title.TextColor3 = Color3.fromRGB(238, 241, 245)
-		title.TextSize = 11
-		title.Parent = panel
-		local edit = Instance.new("TextButton")
-		edit.Size = UDim2.fromOffset(34, 22)
-		edit.Position = UDim2.new(1, -72, 0, 2)
-		edit.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
-		edit.TextColor3 = Color3.fromRGB(235, 238, 242)
-		edit.Font = Enum.Font.GothamMedium
-		edit.TextSize = 10
-		edit.Text = "编辑"
-		edit.Parent = panel
-		local lock = Instance.new("TextButton")
-		lock.Size = UDim2.fromOffset(34, 22)
-		lock.Position = UDim2.new(1, -36, 0, 2)
-		lock.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
-		lock.TextColor3 = Color3.fromRGB(235, 238, 242)
-		lock.Font = Enum.Font.GothamMedium
-		lock.TextSize = 10
-		lock.Text = "锁定"
-		lock.Parent = panel
-		local slots = {}
-		local buttons = {}
-		local picker = Instance.new("Frame")
-		picker.Size = UDim2.fromOffset(180, 200)
-		picker.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
-		picker.BorderSizePixel = 0
-		picker.Visible = false
-		picker.ZIndex = 20
-		picker.Parent = gui
-		local function getItems()
-			local list = {}
-			for id, toggle in pairs(Toggles) do
-				if type(toggle) == "table" and toggle.Parent and not toggle.Destroyed then
-					local tab = toggle.Parent.Tab
-					if not tab or (not skipTabs[tab] and not skipGroups[toggle.Parent]) then
-						table.insert(list, {Id = id, Toggle = toggle, Name = tostring(toggle.Text or id)})
-					end
-				end
-			end
-			table.sort(list, function(a, b) return a.Name < b.Name end)
-			return list
+local function createYDCQuickDock()
+	local Players = game:GetService("Players")
+	local UIS = game:GetService("UserInputService")
+	local player = Players.LocalPlayer
+	if not player then return end
+	local host = player:WaitForChild("PlayerGui")
+	for _, child in ipairs(host:GetChildren()) do
+		if child:IsA("ScreenGui") and child:FindFirstChild("YDC_GB_QuickDock") then
+			child:Destroy()
 		end
-		local items = getItems()
-		local editing = false
-		local chosenSlot = nil
-		local function refresh()
-			for i = 1, 4 do
-				local item = slots[i]
-				local button = buttons[i]
-				if item and item.Toggle and not item.Toggle.Destroyed then
-					button.Text = item.Name .. (item.Toggle.Value and " · 开" or " · 关")
-				else
-					button.Text = "未设置"
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = ""
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 10020
+	gui.Parent = host
+	local panel = Instance.new("Frame")
+	panel.Name = "YDC_GB_QuickDock"
+	panel.Size = UDim2.fromOffset(126, 145)
+	panel.Position = UDim2.new(1, -12, 0, 130)
+	panel.AnchorPoint = Vector2.new(1, 0)
+	panel.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+	panel.BackgroundTransparency = 0.34
+	panel.BorderSizePixel = 0
+	panel.Active = true
+	panel.Parent = gui
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(145, 153, 163)
+	stroke.Transparency = 0.38
+	stroke.Thickness = 1
+	stroke.Parent = panel
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -76, 0, 27)
+	title.Position = UDim2.fromOffset(6, 0)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamMedium
+	title.Text = "快捷方式"
+	title.TextColor3 = Color3.fromRGB(238, 241, 245)
+	title.TextSize = 11
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Parent = panel
+	local edit = Instance.new("TextButton")
+	edit.Size = UDim2.fromOffset(34, 22)
+	edit.Position = UDim2.new(1, -72, 0, 2)
+	edit.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
+	edit.TextColor3 = Color3.fromRGB(235, 238, 242)
+	edit.Font = Enum.Font.GothamMedium
+	edit.TextSize = 10
+	edit.Text = "编辑"
+	edit.Parent = panel
+	local lock = Instance.new("TextButton")
+	lock.Size = UDim2.fromOffset(34, 22)
+	lock.Position = UDim2.new(1, -36, 0, 2)
+	lock.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
+	lock.TextColor3 = Color3.fromRGB(235, 238, 242)
+	lock.Font = Enum.Font.GothamMedium
+	lock.TextSize = 10
+	lock.Text = "锁定"
+	lock.Parent = panel
+	local picker = Instance.new("ScrollingFrame")
+	picker.Size = UDim2.fromOffset(178, 190)
+	picker.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+	picker.BackgroundTransparency = 0.2
+	picker.BorderSizePixel = 0
+	picker.ScrollBarThickness = 3
+	picker.Visible = false
+	picker.ZIndex = 20
+	picker.Parent = gui
+	local pickerLayout = Instance.new("UIListLayout")
+	pickerLayout.Padding = UDim.new(0, 2)
+	pickerLayout.Parent = picker
+	local items = {}
+	local slots = {}
+	local buttons = {}
+	local editing = false
+	local locked = false
+	local chosenSlot = nil
+	local function collectItems()
+		local result = {}
+		for id, toggle in pairs(Toggles) do
+			if type(toggle) == "table" and toggle.Parent and not toggle.Destroyed then
+				local name = tostring(toggle.Text or id)
+				if name ~= "主页" and name ~= "动画包" and name ~= "服务器" and name ~= "设置" and name ~= "杂项" then
+					table.insert(result, {Id = id, Toggle = toggle, Name = name})
 				end
 			end
 		end
-		local function showPicker()
-			for _, child in ipairs(picker:GetChildren()) do
-				if child:IsA("TextButton") then child:Destroy() end
-			end
-			items = getItems()
-			for i, item in ipairs(items) do
-				local option = Instance.new("TextButton")
-				option.Size = UDim2.new(1, -6, 0, 25)
-				option.Position = UDim2.fromOffset(3, (i - 1) * 27)
-				option.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
-				option.TextColor3 = Color3.fromRGB(230, 234, 239)
-				option.Font = Enum.Font.GothamMedium
-				option.TextSize = 10
-				option.Text = item.Name
-				option.ZIndex = 21
-				option.Parent = picker
-				option.MouseButton1Click:Connect(function()
-					if chosenSlot then slots[chosenSlot] = item end
-					picker.Visible = false
-					chosenSlot = nil
-					refresh()
-				end)
-			end
-			picker.Size = UDim2.fromOffset(180, math.min(200, math.max(30, #items * 27)))
-			picker.Position = UDim2.new(1, -194, 0, 130)
-			picker.Visible = true
-		end
+		table.sort(result, function(a, b)
+			return a.Name < b.Name
+		end)
+		return result
+	end
+	local function refresh()
 		for i = 1, 4 do
-			local button = Instance.new("TextButton")
-			button.Size = UDim2.new(1, -12, 0, 25)
-			button.Position = UDim2.fromOffset(6, 29 + (i - 1) * 28)
-			button.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
-			button.TextColor3 = Color3.fromRGB(230, 234, 239)
-			button.Font = Enum.Font.GothamMedium
-			button.TextSize = 10
-			button.Text = "未设置"
-			button.Parent = panel
-			buttons[i] = button
-			if items[i] then slots[i] = items[i] end
-			button.MouseButton1Click:Connect(function()
-				if editing then
-					chosenSlot = i
-					showPicker()
-				elseif slots[i] and slots[i].Toggle then
-					local toggle = slots[i].Toggle
-					pcall(function() toggle:SetValue(not toggle.Value) end)
-					refresh()
-				end
+			local item = slots[i]
+			local button = buttons[i]
+			if item and item.Toggle and not item.Toggle.Destroyed then
+				button.Text = item.Name .. (item.Toggle.Value and " · 开" or " · 关")
+			else
+				button.Text = "未设置"
+			end
+		end
+	end
+	local function showPicker()
+		for _, child in ipairs(picker:GetChildren()) do
+			if child:IsA("TextButton") then child:Destroy() end
+		end
+		items = collectItems()
+		for i, item in ipairs(items) do
+			local option = Instance.new("TextButton")
+			option.Size = UDim2.new(1, -6, 0, 25)
+			option.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
+			option.TextColor3 = Color3.fromRGB(230, 234, 239)
+			option.Font = Enum.Font.GothamMedium
+			option.TextSize = 10
+			option.Text = item.Name
+			option.LayoutOrder = i
+			option.ZIndex = 21
+			option.Parent = picker
+			option.MouseButton1Click:Connect(function()
+				if chosenSlot then slots[chosenSlot] = item end
+				picker.Visible = false
+				chosenSlot = nil
+				refresh()
 			end)
 		end
-		edit.MouseButton1Click:Connect(function()
-			editing = not editing
-			edit.Text = editing and "完成" or "编辑"
-			if not editing then picker.Visible = false end
-		end)
-		local locked = false
-		lock.MouseButton1Click:Connect(function()
-			locked = not locked
-			lock.Text = locked and "已锁" or "锁定"
-			panel.Active = not locked
-		end)
-		refresh()
-		task.spawn(function()
-			while gui.Parent do
-				if #items == 0 then
-					items = getItems()
-					for i = 1, math.min(4, #items) do
-						if not slots[i] then slots[i] = items[i] end
-					end
-				end
+		picker.CanvasSize = UDim2.fromOffset(0, #items * 27)
+		picker.Position = UDim2.new(1, -194, 0, 130)
+		picker.Visible = true
+	end
+	for i = 1, 4 do
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.new(1, -12, 0, 25)
+		button.Position = UDim2.fromOffset(6, 29 + (i - 1) * 28)
+		button.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
+		button.TextColor3 = Color3.fromRGB(230, 234, 239)
+		button.Font = Enum.Font.GothamMedium
+		button.TextSize = 10
+		button.Text = "未设置"
+		button.Parent = panel
+		buttons[i] = button
+		button.MouseButton1Click:Connect(function()
+			if editing then
+				chosenSlot = i
+				showPicker()
+			elseif slots[i] and slots[i].Toggle then
+				local toggle = slots[i].Toggle
+				if toggle.SetValue then
+					pcall(function()
+						toggle:SetValue(not toggle.Value)
+					end)
+			end
 				refresh()
-				task.wait(0.5)
 			end
 		end)
+	end
+	items = collectItems()
+	for i = 1, math.min(4, #items) do
+		slots[i] = items[i]
+	end
+	edit.MouseButton1Click:Connect(function()
+		editing = not editing
+		edit.Text = editing and "完成" or "编辑"
+		if not editing then picker.Visible = false end
 	end)
+	lock.MouseButton1Click:Connect(function()
+		locked = not locked
+		lock.Text = locked and "已锁" or "锁定"
+	end)
+	local dragging = false
+	local dragStart = nil
+	local startPosition = nil
+	title.InputBegan:Connect(function(input)
+		if locked then return end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPosition = panel.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
+			end)
+		end
+	end)
+	UIS.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			panel.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X, startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
+		end
+	end)
+	refresh()
+	task.spawn(function()
+		while gui.Parent do
+			refresh()
+			task.wait(0.5)
+		end
+	end)
+end
+task.spawn(function()
+	pcall(createYDCQuickDock)
 end)
 
 for _, opt in Options do
