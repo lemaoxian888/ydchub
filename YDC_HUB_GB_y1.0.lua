@@ -26877,66 +26877,68 @@ local function ownerTab(obj)
 	end
 	return tab
 end
-for idx, toggle in Toggles do
-	local parent = toggle.Parent
-	if idx and parent and not toggle.Destroyed and not skipGroups[parent] then
-		local tab = ownerTab(parent)
-		if tab and not skipTabs[tab] then
-			local real = toggle.Value
-			toggle.Value = false
-			local ok = pcall(function()
-				toggle:AddKeyPicker(idx .. "Keybind", { Text = toggle.Text, Mode = "Toggle", SyncToggleState = true })
-			end)
-			toggle.Value = real
-			if ok then
-				local keybind = Options[idx .. "Keybind"]
-				if keybind then
-					keybind.Toggled = real
-					keybind:Update()
-					local row = Library.KeybindToggles[#Library.KeybindToggles]
-					local fromBar = false
-					local pinned = false
-					local function apply(v, bar)
-						if v then
-							pinned = false
-							keybind.MenuVisible = true
-							if row then row:SetVisibility(true) end
-						elseif bar then
-							pinned = true
-						elseif not pinned then
-							keybind.MenuVisible = false
-							if row then row:SetVisibility(false) end
+pcall(function()
+	for idx, toggle in Toggles do
+		local parent = toggle.Parent
+		if idx and parent and not toggle.Destroyed and not skipGroups[parent] then
+			local tab = ownerTab(parent)
+			if tab and not skipTabs[tab] then
+				local real = toggle.Value
+				toggle.Value = false
+				local ok = pcall(function()
+					toggle:AddKeyPicker(idx .. "Keybind", { Text = toggle.Text, Mode = "Toggle", SyncToggleState = true })
+				end)
+				toggle.Value = real
+				if ok then
+					local keybind = Options[idx .. "Keybind"]
+					if keybind then
+						keybind.Toggled = real
+						keybind:Update()
+						local row = Library.KeybindToggles[#Library.KeybindToggles]
+						local fromBar = false
+						local pinned = false
+						local function apply(v, bar)
+							if v then
+								pinned = false
+								keybind.MenuVisible = true
+								if row then row:SetVisibility(true) end
+							elseif bar then
+								pinned = true
+							elseif not pinned then
+								keybind.MenuVisible = false
+								if row then row:SetVisibility(false) end
+							end
 						end
-					end
-					local origSetValue = toggle.SetValue
-					if origSetValue then
-						toggle.SetValue = function(self, v)
-							local bar = fromBar
-							fromBar = false
-							origSetValue(self, v)
-							apply(v, bar)
+						local origSetValue = toggle.SetValue
+						if origSetValue then
+							toggle.SetValue = function(self, v)
+								local bar = fromBar
+								fromBar = false
+								origSetValue(self, v)
+								apply(v, bar)
+							end
 						end
-					end
-					local origDoClick = keybind.DoClick
-					if origDoClick then
-						keybind.DoClick = function(...)
-							fromBar = true
-							return origDoClick(...)
+						local origDoClick = keybind.DoClick
+						if origDoClick then
+							keybind.DoClick = function(...)
+								fromBar = true
+								return origDoClick(...)
+							end
 						end
+						keybind.MenuVisible = false
+						if row then row:SetVisibility(false) end
 					end
-					keybind.MenuVisible = false
-					if row then row:SetVisibility(false) end
 				end
 			end
 		end
 	end
-end
+end)
 
 pcall(function()
 	local Players=game:GetService("Players")
 	local UIS=game:GetService("UserInputService")
 	local lp=Players.LocalPlayer
-	local host=(Library.ScreenGui and Library.ScreenGui.Parent) or (lp and lp:FindFirstChildOfClass("PlayerGui")) or game:GetService("CoreGui")
+	local host=(lp and lp:FindFirstChildOfClass("PlayerGui")) or (Library and Library.ScreenGui and Library.ScreenGui.Parent) or game:GetService("CoreGui")
 	local old=host:FindFirstChild("YDC_GB_QuickDock")
 	if old then old:Destroy() end
 	local sg=Instance.new("ScreenGui")
