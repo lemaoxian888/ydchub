@@ -25982,24 +25982,6 @@ Options.InterfaceLanguage:OnChanged(function()
 	SetInterfaceLanguage(Options.InterfaceLanguage.Value)
 end)
 do
-	local statusLabel = MenuGroup:AddLabel("")
-	local function refresh()
-		local ts = L.translationStatus or {}
-		local text
-		if ts.ok then
-			text = ("Translation data: %d entries, %d fragments (%s)"):format(ts.entries or 0, ts.fragments or 0,
-				tostring(ts.source or "loaded"))
-		elseif ts.loaded then
-			text = "Translation data: failed (" .. tostring(ts.error or "no data") .. ")"
-		else
-			text = "Translation data: loading…"
-		end
-		statusLabel:SetText(text)
-	end
-	L.refreshTranslationLabel = refresh
-	refresh()
-end
-do
 	local CompactModeToggle = MenuGroup:AddCheckbox(
 			"CompactMode",
 			{ Text = "\u{7D27}\u{51D1}\u{4FA7}\u{8FB9}\u{680F} / Compact Sidebar", Default = false,
