@@ -1647,11 +1647,33 @@ Window=mainWindow
 Window.SetCompact=function() end
 pcall(function()
     mainWindow:EditOpenButton({Title="YDC HUB · GB",Enabled=true,CornerRadius=UDim.new(0,0),
-        StrokeThickness=1,Color=ColorSequence.new(Color3.fromRGB(125,90,255))})
+        StrokeThickness=1,Color=ColorSequence.new(Color3.fromRGB(125, 135, 145)),Draggable=false})
 end)
 Library.ScreenGui=mainWindow.Parent
 Library.Window={MainFrame=(mainWindow.UIElements and mainWindow.UIElements.Main) or nil}
-pcall(function() if Library.ScreenGui then Library.ScreenGui.Name="" end end)
+pcall(function()
+    if Library.ScreenGui then
+        Library.ScreenGui.Name=""
+        local gui=Library.ScreenGui
+        local function applyFont(obj)
+            if (obj:IsA("TextLabel") or obj:IsA("TextButton")) and obj.Font~=Enum.Font.Code then
+                obj.Font=Enum.Font.GothamMedium
+            end
+        end
+        for _,obj in ipairs(gui:GetDescendants()) do applyFont(obj) end
+        gui.DescendantAdded:Connect(applyFont)
+        local mainFrame=mainWindow.UIElements and mainWindow.UIElements.Main
+        if mainFrame then
+            mainFrame.BackgroundTransparency=1
+            for _,obj in ipairs(gui:GetDescendants()) do
+                if obj:IsA("UICorner") then obj.CornerRadius=UDim.new(0,0) end
+            end
+            gui.DescendantAdded:Connect(function(obj)
+                if obj:IsA("UICorner") then obj.CornerRadius=UDim.new(0,0) end
+            end)
+        end
+    end
+end)
 
 local function makeHiddenGroup()
     local h={}
@@ -26885,19 +26907,19 @@ pcall(function()
 	sg.Parent=host
 	local panel=Instance.new("Frame")
 	panel.Name="YDC_GB_QuickDock"
-	panel.Size=UDim2.fromOffset(132,0)
+	panel.Size=UDim2.fromOffset(126,0)
 	panel.AutomaticSize=Enum.AutomaticSize.Y
 	panel.Position=UDim2.new(1,-12,0,130)
 	panel.AnchorPoint=Vector2.new(1,0)
-	panel.BackgroundColor3=Color3.fromRGB(12,12,17)
-	panel.BackgroundTransparency=0.16
+	panel.BackgroundColor3=Color3.fromRGB(12,14,17)
+	panel.BackgroundTransparency=0.34
 	panel.BorderSizePixel=0
 	panel.Active=true
 	panel.ZIndex=100
 	panel.Parent=sg
 	local st=Instance.new("UIStroke")
-	st.Color=Color3.fromRGB(125,90,255)
-	st.Transparency=0.22
+	st.Color=Color3.fromRGB(145,153,163)
+	st.Transparency=0.38
 	st.Parent=panel
 	local pd=Instance.new("UIPadding")
 	pd.PaddingTop=UDim.new(0,6);pd.PaddingBottom=UDim.new(0,6);pd.PaddingLeft=UDim.new(0,6);pd.PaddingRight=UDim.new(0,6);pd.Parent=panel
@@ -26907,11 +26929,11 @@ pcall(function()
 	header.Size=UDim2.new(1,0,0,25);header.BackgroundTransparency=1;header.LayoutOrder=0;header.Parent=panel
 	local title=Instance.new("TextLabel")
 	title.Size=UDim2.new(1,-76,1,0);title.BackgroundTransparency=1;title.Font=Enum.Font.GothamSemibold
-	title.Text="YDC 快捷方式";title.TextColor3=Color3.fromRGB(240,240,248);title.TextSize=10
+	title.Text="YDC 快捷方式";title.TextColor3=Color3.fromRGB(238,241,245);title.TextSize=10
 	title.TextXAlignment=Enum.TextXAlignment.Left;title.Parent=header
 	local function headBtn(txt,x)
 		local b=Instance.new("TextButton");b.Size=UDim2.fromOffset(34,22);b.Position=UDim2.new(1,x,0,1)
-		b.BackgroundColor3=Color3.fromRGB(39,39,52);b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium
+		b.BackgroundColor3=Color3.fromRGB(50,56,64);b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium
 		b.Text=txt;b.TextColor3=Color3.fromRGB(235,235,245);b.TextSize=9;b.Parent=header;return b
 	end
 	local edit=headBtn("编辑",-72);local lock=headBtn("锁定",-36)
@@ -26934,21 +26956,21 @@ pcall(function()
 			if item and item.toggle and not item.toggle.Destroyed then
 				local on=item.toggle.Value==true
 				b.Text=item.name..(on and " · 开" or " · 关")
-				b.BackgroundColor3=on and Color3.fromRGB(62,48,105) or Color3.fromRGB(36,36,48)
+				b.BackgroundColor3=on and Color3.fromRGB(66,77,88) or Color3.fromRGB(38,43,50)
 			else b.Text="未设置" end
 		end
 	end
 	local picker=Instance.new("ScrollingFrame")
-	picker.Size=UDim2.fromOffset(178,210);picker.BackgroundColor3=Color3.fromRGB(13,13,19);picker.BorderSizePixel=0
+	picker.Size=UDim2.fromOffset(178,210);picker.BackgroundColor3=Color3.fromRGB(12,14,17);picker.BorderSizePixel=0
 	picker.ScrollBarThickness=3;picker.Visible=false;picker.ZIndex=30;picker.Parent=sg
-	local ps=Instance.new("UIStroke");ps.Color=Color3.fromRGB(125,90,255);ps.Parent=picker
+	local ps=Instance.new("UIStroke");ps.Color=Color3.fromRGB(145,153,163);ps.Transparency=0.38;ps.Parent=picker
 	local pl=Instance.new("UIListLayout");pl.Padding=UDim.new(0,2);pl.Parent=picker
 	picker.CanvasSize=UDim2.new(0,0,0,#items*27)
 	for i,item in ipairs(items) do
 		local option=Instance.new("TextButton")
 		option.Size=UDim2.new(1,-6,0,25);option.Position=UDim2.fromOffset(3,0);option.LayoutOrder=i
-		option.BackgroundColor3=Color3.fromRGB(35,35,47);option.BorderSizePixel=0;option.Font=Enum.Font.Gotham
-		option.Text=item.name;option.TextColor3=Color3.fromRGB(235,235,243);option.TextSize=9
+		option.BackgroundColor3=Color3.fromRGB(37,42,49);option.BorderSizePixel=0;option.Font=Enum.Font.Gotham
+		option.Text=item.name;option.TextColor3=Color3.fromRGB(230,234,239);option.TextSize=9
 		option.TextTruncate=Enum.TextTruncate.AtEnd;option.Parent=picker
 		option.MouseButton1Click:Connect(function()
 			if editing and editSlot then slots[editSlot]=item;picker.Visible=false;editSlot=nil;refresh() end
@@ -26956,8 +26978,8 @@ pcall(function()
 	end
 	for i=1,4 do
 		local b=Instance.new("TextButton")
-		b.Size=UDim2.new(1,0,0,27);b.LayoutOrder=i;b.BackgroundColor3=Color3.fromRGB(36,36,48)
-		b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(235,235,243)
+		b.Size=UDim2.new(1,0,0,27);b.LayoutOrder=i;b.BackgroundColor3=Color3.fromRGB(38,43,50)
+		b.BorderSizePixel=0;b.Font=Enum.Font.GothamMedium;b.TextColor3=Color3.fromRGB(230,234,239)
 		b.TextSize=10;b.TextTruncate=Enum.TextTruncate.AtEnd;b.Text="未设置";b.Parent=panel;buttons[i]=b
 		b.MouseButton1Click:Connect(function()
 			if editing then
