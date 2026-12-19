@@ -26300,18 +26300,6 @@ pcall(function()
 	})
 end)
 pcall(function() UserInputService.MouseIconEnabled = true end)
-ThemeManager:SetLibrary(Library)
-SaveManager:SetLibrary(Library)
-SaveManager:IgnoreThemeSettings()
-ThemeManager:SetFolder("MyScriptTheme")
-SaveManager:SetFolder("SkinHub")
-pcall(function()
-	ThemeManager:SetDefaultTheme({ FontColor = "ffffff", MainColor = "18181d", AccentColor = "e1e1e8", BackgroundColor = "0b0b0e",
-		OutlineColor = "2a2a32", BackgroundImage = "", FontFace = "RobotoMono"
-	})
-end)
-SaveManager:BuildConfigSection(Tabs.Settings)
-ThemeManager:ApplyToTab(Tabs.Settings)
 Library.CornerRadius = 10
 if Options.FontFace then
 	Options.FontFace:SetValue("RobotoMono")
