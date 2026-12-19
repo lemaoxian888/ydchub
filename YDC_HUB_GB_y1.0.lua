@@ -1701,8 +1701,26 @@ local function makeHiddenGroup()
     return h
 end
 local function registerControl(id,cfg,control,group)
-    local entry={Value=cfg.Default,Text=cfg.Text or cfg.Title or id,Parent=group,Destroyed=false,
+    local entry={Value=cfg.Default==true,Text=cfg.Text or cfg.Title or id,Parent=group,Destroyed=false,Control=control,
         AddSettings=function() return group end,
+        SetValue=function(self,value)
+            value=value==true
+            self.Value=value
+            local target=self.Control
+            if target then
+                if type(target.SetValue)=="function" then
+                    local ok=pcall(function() target:SetValue(value) end)
+                    if ok then return end
+                end
+                if type(target.Set)=="function" then
+                    local ok=pcall(function() target:Set(value) end)
+                    if ok then return end
+                end
+            end
+            if type(cfg.Callback)=="function" then
+                pcall(cfg.Callback,value)
+            end
+        end,
         AddColorPicker=function(self,colorId,colorCfg)
             if group and type(group.AddColorPicker)=="function" then
                 return group:AddColorPicker(colorId,colorCfg)
@@ -26953,8 +26971,8 @@ local function createYDCQuickDock()
 				showPicker()
 			elseif slots[i] and slots[i].Toggle then
 				local toggle = slots[i].Toggle
-				if toggle.SetValue then
-					pcall(function() toggle:SetValue(not toggle.Value) end)
+				if toggle and type(toggle.SetValue) == "function" then
+					pcall(function() toggle:SetValue(not (toggle.Value == true)) end)
 				end
 				refresh()
 			end
