@@ -26673,45 +26673,28 @@ do
 	end)
 end
 local function findTitleLabel()
-	local libraryVal = Library.Window and Library.Window.MainFrame
-	local mf = libraryVal
-	if not libraryVal then
-		return nil
-	end
-	for _, d in mf:GetDescendants() do
-		if d:IsA("TextLabel") and d.Text then
-			if d.Text == "YDC HUB " .. VERSION or d.Text:find("YDC HUB") then
-				return d
-			end
+	local mainFrame = Library.Window and Library.Window.MainFrame
+	if not mainFrame then return nil end
+	for _, obj in ipairs(mainFrame:GetDescendants()) do
+		if obj:IsA("TextLabel") and type(obj.Text) == "string" and obj.Text:find("YDC HUB", 1, true) then
+			return obj
 		end
 	end
 	return nil
 end
 task.spawn(function()
 	local label
+	local deadline = os.clock() + 15
 	repeat
 		label = findTitleLabel()
-		if not label then
-			task.wait(0.2)
-		end
-	until label
-	label.FontFace = Font.fromEnum(Enum.Font.SciFi)
-	label.TextSize = 22
-	local grad = label:FindFirstChildOfClass("UIGradient")
-	if not grad then
-		grad = Instance.new("UIGradient")
-		grad.Parent = label
+		if not label then task.wait(0.2) end
+	until label or os.clock() >= deadline
+	if label then
+		label.Font = Enum.Font.GothamMedium
+		local gradient = label:FindFirstChildOfClass("UIGradient")
+		if gradient then gradient:Destroy() end
+		label.TextStrokeTransparency = 1
 	end
-	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(214, 64, 72)),
-		ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 240, 220)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-		ColorSequenceKeypoint.new(0.75, Color3.fromRGB(224, 178, 96)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(214, 64, 72))
-	})
-	grad.Rotation = 0
-	label.TextStrokeColor3 = Color3.fromRGB(90, 20, 24)
-	label.TextStrokeTransparency = 0.3
-	L.registerLoadingGradient(label, grad, 60)
 end)
 table.insert(L._unloadHandlers, function()
 	if L.watermark and L.watermark.Destroy then
@@ -26779,77 +26762,114 @@ local function createYDCQuickDock()
 	if not player then return end
 	local host = player:WaitForChild("PlayerGui")
 	for _, child in ipairs(host:GetChildren()) do
-		if child:IsA("ScreenGui") and child:FindFirstChild("YDC_GB_QuickDock") then
-			child:Destroy()
-		end
+		if child:IsA("ScreenGui") and child:FindFirstChild("YDC_GB_QuickDock") then child:Destroy() end
 	end
 	local gui = Instance.new("ScreenGui")
 	gui.Name = ""
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 10020
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = host
+
 	local panel = Instance.new("Frame")
 	panel.Name = "YDC_GB_QuickDock"
-	panel.Size = UDim2.fromOffset(126, 145)
-	panel.Position = UDim2.new(1, -12, 0, 130)
+	panel.Size = UDim2.fromOffset(126, 0)
+	panel.AutomaticSize = Enum.AutomaticSize.Y
+	panel.Position = UDim2.new(1, -14, 0, 115)
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
 	panel.BackgroundTransparency = 0.34
 	panel.BorderSizePixel = 0
 	panel.Active = true
 	panel.Parent = gui
+
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = Color3.fromRGB(145, 153, 163)
 	stroke.Transparency = 0.38
 	stroke.Thickness = 1
 	stroke.Parent = panel
+
+	local padding = Instance.new("UIPadding")
+	padding.PaddingTop = UDim.new(0, 6)
+	padding.PaddingBottom = UDim.new(0, 7)
+	padding.PaddingLeft = UDim.new(0, 6)
+	padding.PaddingRight = UDim.new(0, 6)
+	padding.Parent = panel
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 5)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = panel
+
+	local header = Instance.new("Frame")
+	header.Name = "DragHeader"
+	header.Size = UDim2.new(1, 0, 0, 28)
+	header.BackgroundTransparency = 1
+	header.LayoutOrder = 0
+	header.Parent = panel
+
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, -76, 0, 27)
-	title.Position = UDim2.fromOffset(6, 0)
+	title.Size = UDim2.new(1, -88, 1, 0)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamMedium
+	title.Font = Enum.Font.GothamSemibold
 	title.Text = "快捷方式"
 	title.TextColor3 = Color3.fromRGB(238, 241, 245)
 	title.TextSize = 11
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Parent = panel
-	local edit = Instance.new("TextButton")
-	edit.Size = UDim2.fromOffset(34, 22)
-	edit.Position = UDim2.new(1, -72, 0, 2)
-	edit.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
-	edit.TextColor3 = Color3.fromRGB(235, 238, 242)
-	edit.Font = Enum.Font.GothamMedium
-	edit.TextSize = 10
-	edit.Text = "编辑"
-	edit.Parent = panel
-	local lock = Instance.new("TextButton")
-	lock.Size = UDim2.fromOffset(34, 22)
-	lock.Position = UDim2.new(1, -36, 0, 2)
-	lock.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
-	lock.TextColor3 = Color3.fromRGB(235, 238, 242)
-	lock.Font = Enum.Font.GothamMedium
-	lock.TextSize = 10
-	lock.Text = "锁定"
-	lock.Parent = panel
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.Active = true
+	title.Parent = header
+
+	local function makeHeaderButton(name, text, xOffset)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Size = UDim2.fromOffset(38, 23)
+		button.Position = UDim2.new(1, xOffset, 0, 2)
+		button.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
+		button.BackgroundTransparency = 0.28
+		button.BorderSizePixel = 0
+		button.Font = Enum.Font.GothamMedium
+		button.Text = text
+		button.TextColor3 = Color3.fromRGB(235, 238, 242)
+		button.TextSize = 10
+		button.TextTruncate = Enum.TextTruncate.AtEnd
+		button.Parent = header
+		return button
+	end
+
+	local edit = makeHeaderButton("EditShortcuts", "编辑", -82)
+	local lock = makeHeaderButton("LockShortcuts", "锁定", -40)
 	local picker = Instance.new("ScrollingFrame")
-	picker.Size = UDim2.fromOffset(178, 190)
+	picker.Name = "ShortcutPicker"
+	picker.Size = UDim2.fromOffset(148, 190)
 	picker.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
 	picker.BackgroundTransparency = 0.2
 	picker.BorderSizePixel = 0
 	picker.ScrollBarThickness = 3
+	picker.CanvasSize = UDim2.fromOffset(0, 0)
+	picker.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	picker.Visible = false
 	picker.ZIndex = 20
 	picker.Parent = gui
+	local pickerStroke = Instance.new("UIStroke")
+	pickerStroke.Color = Color3.fromRGB(145, 153, 163)
+	pickerStroke.Transparency = 0.35
+	pickerStroke.Parent = picker
+	local pickerPadding = Instance.new("UIPadding")
+	pickerPadding.PaddingTop = UDim.new(0, 5)
+	pickerPadding.PaddingBottom = UDim.new(0, 5)
+	pickerPadding.PaddingLeft = UDim.new(0, 5)
+	pickerPadding.PaddingRight = UDim.new(0, 5)
+	pickerPadding.Parent = picker
 	local pickerLayout = Instance.new("UIListLayout")
-	pickerLayout.Padding = UDim.new(0, 2)
+	pickerLayout.Padding = UDim.new(0, 3)
+	pickerLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	pickerLayout.Parent = picker
-	local items = {}
-	local slots = {}
-	local buttons = {}
-	local editing = false
-	local locked = false
-	local chosenSlot = nil
+
+	local items, slots, buttons = {}, {}, {}
+	local editing, locked, chosenSlot = false, false, nil
 	local function collectItems()
 		local result = {}
 		for id, toggle in pairs(Toggles) do
@@ -26860,9 +26880,7 @@ local function createYDCQuickDock()
 				end
 			end
 		end
-		table.sort(result, function(a, b)
-			return a.Name < b.Name
-		end)
+		table.sort(result, function(a, b) return a.Name < b.Name end)
 		return result
 	end
 	local function refresh()
@@ -26870,7 +26888,7 @@ local function createYDCQuickDock()
 			local item = slots[i]
 			local button = buttons[i]
 			if item and item.Toggle and not item.Toggle.Destroyed then
-				button.Text = item.Name .. (item.Toggle.Value and " · 开" or " · 关")
+				button.Text = item.Name .. (item.Toggle.Value and "  ·  开" or "  ·  关")
 			else
 				button.Text = "未设置"
 			end
@@ -26883,12 +26901,16 @@ local function createYDCQuickDock()
 		items = collectItems()
 		for i, item in ipairs(items) do
 			local option = Instance.new("TextButton")
-			option.Size = UDim2.new(1, -6, 0, 25)
-			option.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
-			option.TextColor3 = Color3.fromRGB(230, 234, 239)
+			option.Name = "Action_" .. tostring(i)
+			option.Size = UDim2.new(1, 0, 0, 27)
+			option.BackgroundColor3 = Color3.fromRGB(37, 42, 49)
+			option.BackgroundTransparency = 0.16
+			option.BorderSizePixel = 0
 			option.Font = Enum.Font.GothamMedium
-			option.TextSize = 10
 			option.Text = item.Name
+			option.TextColor3 = Color3.fromRGB(230, 234, 239)
+			option.TextSize = 11
+			option.TextTruncate = Enum.TextTruncate.AtEnd
 			option.LayoutOrder = i
 			option.ZIndex = 21
 			option.Parent = picker
@@ -26899,20 +26921,31 @@ local function createYDCQuickDock()
 				refresh()
 			end)
 		end
-		picker.CanvasSize = UDim2.fromOffset(0, #items * 27)
-		picker.Position = UDim2.new(1, -194, 0, 130)
+		local pos = panel.AbsolutePosition
+		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+		picker.Position = UDim2.fromOffset(math.max(8, math.min(pos.X - 154, viewport.X - 156)), math.max(8, math.min(pos.Y + 30, viewport.Y - 198)))
 		picker.Visible = true
 	end
+
 	for i = 1, 4 do
 		local button = Instance.new("TextButton")
-		button.Size = UDim2.new(1, -12, 0, 25)
-		button.Position = UDim2.fromOffset(6, 29 + (i - 1) * 28)
+		button.Name = "ShortcutSlot_" .. tostring(i)
+		button.Size = UDim2.new(1, 0, 0, 31)
 		button.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
-		button.TextColor3 = Color3.fromRGB(230, 234, 239)
+		button.BackgroundTransparency = 0.22
+		button.BorderSizePixel = 0
+		button.AutoButtonColor = true
 		button.Font = Enum.Font.GothamMedium
+		button.TextColor3 = Color3.fromRGB(230, 234, 239)
 		button.TextSize = 10
-		button.Text = "未设置"
+		button.TextTruncate = Enum.TextTruncate.AtEnd
+		button.LayoutOrder = i
 		button.Parent = panel
+		local buttonStroke = Instance.new("UIStroke")
+		buttonStroke.Color = Color3.fromRGB(130, 139, 149)
+		buttonStroke.Transparency = 0.62
+		buttonStroke.Thickness = 0.7
+		buttonStroke.Parent = button
 		buttons[i] = button
 		button.MouseButton1Click:Connect(function()
 			if editing then
@@ -26921,18 +26954,15 @@ local function createYDCQuickDock()
 			elseif slots[i] and slots[i].Toggle then
 				local toggle = slots[i].Toggle
 				if toggle.SetValue then
-					pcall(function()
-						toggle:SetValue(not toggle.Value)
-					end)
-			end
+					pcall(function() toggle:SetValue(not toggle.Value) end)
+				end
 				refresh()
 			end
 		end)
 	end
+
 	items = collectItems()
-	for i = 1, math.min(4, #items) do
-		slots[i] = items[i]
-	end
+	for i = 1, math.min(4, #items) do slots[i] = items[i] end
 	edit.MouseButton1Click:Connect(function()
 		editing = not editing
 		edit.Text = editing and "完成" or "编辑"
@@ -26942,31 +26972,37 @@ local function createYDCQuickDock()
 		locked = not locked
 		lock.Text = locked and "已锁" or "锁定"
 	end)
-	local dragging = false
-	local dragStart = nil
-	local startPosition = nil
+
+	local dragging, dragInput, dragStart, panelStart = false, nil, nil, nil
 	title.InputBegan:Connect(function(input)
 		if locked then return end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
+			dragInput = input
 			dragStart = input.Position
-			startPosition = panel.Position
-			input.Changed:Connect(function()
-				if input.UserInputState == Enum.UserInputState.End then dragging = false end
-			end)
+			panelStart = panel.Position
 		end
 	end)
 	UIS.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		if not dragging or locked then return end
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
 			local delta = input.Position - dragStart
-			panel.Position = UDim2.new(startPosition.X.Scale, startPosition.X.Offset + delta.X, startPosition.Y.Scale, startPosition.Y.Offset + delta.Y)
+			panel.Position = UDim2.new(panelStart.X.Scale, panelStart.X.Offset + delta.X, panelStart.Y.Scale, panelStart.Y.Offset + delta.Y)
+			if picker.Visible then showPicker() end
 		end
 	end)
+	UIS.InputEnded:Connect(function(input)
+		if input == dragInput then
+			dragging = false
+			dragInput = nil
+		end
+	end)
+
 	refresh()
 	task.spawn(function()
 		while gui.Parent do
 			refresh()
-			task.wait(0.5)
+			task.wait(0.2)
 		end
 	end)
 end
