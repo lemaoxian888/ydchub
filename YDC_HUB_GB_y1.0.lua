@@ -1705,18 +1705,15 @@ local function registerControl(id,cfg,control,group)
         AddSettings=function() return group end,
         SetValue=function(self,value)
             value=value==true
-            self.Value=value
             local target=self.Control
-            if target then
-                if type(target.SetValue)=="function" then
-                    local ok=pcall(function() target:SetValue(value) end)
-                    if ok then return end
-                end
-                if type(target.Set)=="function" then
-                    local ok=pcall(function() target:Set(value) end)
-                    if ok then return end
+            if target and type(target.Set)=="function" then
+                local ok=pcall(function() target:Set(value) end)
+                if ok then
+                    self.Value=value
+                    return
                 end
             end
+            self.Value=value
             if type(cfg.Callback)=="function" then
                 pcall(cfg.Callback,value)
             end
@@ -1748,7 +1745,7 @@ local function adaptGroup(tab)
     group.AddGroupbox=function(self) return self end
     group.AddCheckbox=function(self,id,cfg)
         cfg=cfg or {}
-        local control=tab:Toggle({Title=cfg.Text or id,Default=cfg.Default==true,Callback=function(v)
+        local control=tab:Toggle({Title=cfg.Text or id,Value=cfg.Default==true,Callback=function(v)
             if Toggles[id] then Toggles[id].Value=v end
             if type(cfg.Callback)=="function" then cfg.Callback(v) end
         end})
@@ -1766,17 +1763,17 @@ local function adaptGroup(tab)
     end
     group.AddSlider=function(self,id,cfg)
         cfg=cfg or {}
-        local c=tab:Slider({Title=cfg.Text or id,Default=cfg.Default or cfg.Min or 0,Min=cfg.Min or 0,Max=cfg.Max or 100,Rounding=cfg.Rounding or 0,Callback=cfg.Callback or function() end})
+        local c=tab:Slider({Title=cfg.Text or id,Value={Min=cfg.Min or 0,Max=cfg.Max or 100,Default=cfg.Default or cfg.Min or 0},Step=cfg.Rounding and (10^(-cfg.Rounding)) or 1,Callback=cfg.Callback or function() end})
         Options[id]=c; return c
     end
     group.AddDropdown=function(self,id,cfg)
         cfg=cfg or {}
-        local c=tab:Dropdown({Title=cfg.Text or id,Values=cfg.Values or {},Default=cfg.Default,Multi=cfg.Multi==true,Callback=cfg.Callback or function() end})
+        local c=tab:Dropdown({Title=cfg.Text or id,Values=cfg.Values or {},Value=cfg.Value or cfg.Default,Multi=cfg.Multi==true,Callback=cfg.Callback or function() end})
         Options[id]=c; return c
     end
     group.AddInput=function(self,id,cfg)
         cfg=cfg or {}
-        local c=tab:Input({Title=cfg.Text or id,Default=cfg.Default or "",Placeholder=cfg.Placeholder or "",Callback=cfg.Callback or function() end})
+        local c=tab:Input({Title=cfg.Text or id,Value=cfg.Value or cfg.Default or "",Placeholder=cfg.Placeholder or "",Callback=cfg.Callback or function() end})
         Options[id]=c; return c
     end
     group.AddColorPicker=function(self,id,cfg)
@@ -1786,7 +1783,7 @@ local function adaptGroup(tab)
     end
     group.AddKeyPicker=function(self,id,cfg)
         cfg=cfg or {}
-        local c=tab:Keybind({Title=cfg.Text or id,Default=cfg.Default,Callback=cfg.Callback or function() end})
+        local c=tab:Keybind({Title=cfg.Text or id,Value=cfg.Value or cfg.Default,Callback=cfg.Callback or function() end})
         Options[id]=c; return c
     end
     group.AddLabel=function(self,t) return tab:Paragraph({Title=tostring(t),Content=""}) end
