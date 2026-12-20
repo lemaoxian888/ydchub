@@ -4289,28 +4289,30 @@ local shortcutActionNames = {
     "防摔伤", "无限体力"
 }
 
-for index, actionName in ipairs(shortcutActionNames) do
-    local optionButton = Instance.new("TextButton")
-    optionButton.Name = "Action_" .. tostring(index)
-    optionButton.Size = UDim2.new(1, 0, 0, 27)
-    optionButton.BackgroundColor3 = Color3.fromRGB(37, 42, 49)
-    optionButton.BackgroundTransparency = 0.16
-    optionButton.BorderSizePixel = 0
-    optionButton.Font = Enum.Font.GothamMedium
-    optionButton.Text = actionName
-    optionButton.TextColor3 = Color3.fromRGB(230, 234, 239)
-    optionButton.TextSize = 11
-    optionButton.LayoutOrder = index
-    optionButton.ZIndex = 21
-    optionButton.Parent = shortcutPopup
-    optionButton.MouseButton1Click:Connect(function()
-        if shortcutEditingSlot then
-            shortcutSlots[shortcutEditingSlot] = actionName
-            closeShortcutPicker()
-            refreshShortcuts()
-        end
-    end)
-end
+(function()
+    for index, actionName in ipairs(shortcutActionNames) do
+        local optionButton = Instance.new("TextButton")
+        optionButton.Name = "Action_" .. tostring(index)
+        optionButton.Size = UDim2.new(1, 0, 0, 27)
+        optionButton.BackgroundColor3 = Color3.fromRGB(37, 42, 49)
+        optionButton.BackgroundTransparency = 0.16
+        optionButton.BorderSizePixel = 0
+        optionButton.Font = Enum.Font.GothamMedium
+        optionButton.Text = actionName
+        optionButton.TextColor3 = Color3.fromRGB(230, 234, 239)
+        optionButton.TextSize = 11
+        optionButton.LayoutOrder = index
+        optionButton.ZIndex = 21
+        optionButton.Parent = shortcutPopup
+        optionButton.MouseButton1Click:Connect(function()
+            if shortcutEditingSlot then
+                shortcutSlots[shortcutEditingSlot] = actionName
+                closeShortcutPicker()
+                refreshShortcuts()
+            end
+        end)
+    end
+end)()
 
 for index = 1, 4 do
     local button = Instance.new("TextButton")
