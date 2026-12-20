@@ -107,7 +107,12 @@ if not WindUI then error("WindUI 加载失败") end
 local Options = {}
 local Toggles = {}
 local Library = {}
-function Library:Notify(...) pcall(function() if WindUI.Notify then WindUI:Notify(...) end end) end
+function Library:Notify(...)
+    local args = {...}
+    pcall(function()
+        if WindUI.Notify then WindUI:Notify(unpack(args)) end
+    end)
+end
 
 local DoTweak_fn = nil
 local DT_ScanNext = 0
@@ -2386,6 +2391,36 @@ local Window = WindUI:CreateWindow({
     Background = nil,
     Radius = 0,
 })
+Window:EditOpenButton({
+    Title = "YDC HUB · 犯罪",
+    Enabled = true,
+    CornerRadius = UDim.new(0, 0),
+    StrokeThickness = 1,
+    Color = ColorSequence.new(Color3.fromRGB(125, 135, 145)),
+    Draggable = false,
+})
+local mainGui = Window.Parent
+if mainGui then
+    local function applySaintFont(obj)
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            if obj.Font ~= Enum.Font.Code then
+                obj.Font = Enum.Font.GothamMedium
+            end
+        end
+    end
+    for _, obj in ipairs(mainGui:GetDescendants()) do
+        applySaintFont(obj)
+        if obj:IsA("UICorner") then
+            obj.CornerRadius = UDim.new(0, 0)
+        end
+    end
+    mainGui.DescendantAdded:Connect(function(obj)
+        applySaintFont(obj)
+        if obj:IsA("UICorner") then
+            obj.CornerRadius = UDim.new(0, 0)
+        end
+    end)
+end
 
 local function MakeTabAdapter(tab)
     local adapter = {}
@@ -2430,7 +2465,15 @@ local function MakeTabAdapter(tab)
             local keyCode = Enum.KeyCode[keyName] or Enum.KeyCode.RightShift
             UIS.InputBegan:Connect(function(input, processed)
                 if processed or input.KeyCode ~= keyCode then return end
-                if Window and Window.Toggle then pcall(function() Window:Toggle() end) end
+                if Window then
+                    if Window.Close and Window.Open then
+                        if Window.UIElements and Window.UIElements.Main and Window.UIElements.Main.Visible then
+                            pcall(function() Window:Close() end)
+                        else
+                            pcall(function() Window:Open() end)
+                        end
+                    end
+                end
             end)
             return self
         end
