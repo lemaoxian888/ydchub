@@ -4134,13 +4134,7 @@ shortcutGui.Name = ""
 shortcutGui.ResetOnSpawn = false
 shortcutGui.DisplayOrder = 1001
 shortcutGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-local shortcutParent = CoreGui
-pcall(function()
-    if type(gethui) == "function" then
-        local hui = gethui()
-        if hui then shortcutParent = hui end
-    end
-end)
+local shortcutParent = UI_PARENT or resolveGuiParent()
 shortcutGui.Parent = shortcutParent
 
 local shortcutPanel = Instance.new("Frame")
