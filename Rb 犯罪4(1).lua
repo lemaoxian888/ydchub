@@ -2357,13 +2357,13 @@ local Window = Library:CreateWindow({
 local Tabs = {
 Rage = Window:AddTab('核心功能'),
 Silent = Window:AddTab('精准瞄准'),
-Camlock = Window:AddTab('瞄准配置'),
 Visuals = Window:AddTab('透视信息'),
-Antis = Window:AddTab('防护功能'),
 Player = Window:AddTab('角色设置'),
-Misc = Window:AddTab('金钱功能'),
-Target = Window:AddTab('目标管理'),
+Misc = Window:AddTab('金钱功能')
 }
+Tabs.Camlock = Tabs.Silent
+Tabs.Antis = Tabs.Rage
+Tabs.Target = Tabs.Visuals
 
 local RageGroup = Tabs.Rage:AddLeftGroupbox("狂暴设置")
 RageGroup:AddToggle("RagebotToggle", { Text = "狂暴bot", Default = false, Callback = function(v) RB_State = v end }):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "菜单快捷键" })
