@@ -80,8 +80,7 @@ local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
 local Options = Library.Options
 local Toggles = Library.Toggles
 Library.ShowToggleFrameInKeybinds = false
-Library.ShowCustomCursor = true
-Library.NotifySide = "Right"
+Library.ShowCustomCursor = false
 
 local DoTweak_fn = nil
 local DT_ScanNext = 0
@@ -2351,21 +2350,19 @@ local Window = Library:CreateWindow({
   Title = 'YDCHUB | 犯罪',
   Center = true,
   AutoShow = true,
-  Resizable = true,
+  Resizable = false,
   MenuFadeTime = 0
 })
 
 local Tabs = {
-Rage = Window:AddTab('核心功能', 'house'),
-Silent = Window:AddTab('子追辅助', 'crosshair'),
-Camlock = Window:AddTab('精准瞄准', 'boxes'),
-Visuals = Window:AddTab('视觉功能', 'eye'),
-World = Window:AddTab('环境设置', 'globe'),
-Antis = Window:AddTab('防护功能', 'shield'),
-Player = Window:AddTab('角色设置', 'users'),
-Misc = Window:AddTab('辅助工具', 'wrench'),
-Target = Window:AddTab('目标管理', 'list'),
-UISettings = Window:AddTab('界面设置', 'settings')
+Rage = Window:AddTab('核心功能'),
+Silent = Window:AddTab('精准瞄准'),
+Camlock = Window:AddTab('瞄准配置'),
+Visuals = Window:AddTab('透视信息'),
+Antis = Window:AddTab('防护功能'),
+Player = Window:AddTab('角色设置'),
+Misc = Window:AddTab('金钱功能'),
+Target = Window:AddTab('目标管理'),
 }
 
 local RageGroup = Tabs.Rage:AddLeftGroupbox("狂暴设置")
@@ -2491,42 +2488,6 @@ if not v then
   ESPGroup:AddToggle("InlineToggle", { Text = "显示内轮廓", Default = true, Callback = function(v) espSets.inline = v; if espSets.enabled then refreshAllESP() end end }):AddColorPicker('InColor', { Default = espSets.inCol, Title = "内轮廓颜色", Callback = function(c) espSets.inCol = c; if espSets.enabled then refreshAllESP() end end })
   ESPGroup:AddSlider("OutlineSizeSlider", { Text = "外轮廓粗细", Min = 0.01, Max = 1, Default = 0.1, Rounding = 2, Callback = function(v) espSets.outSize = v; if espSets.enabled then refreshAllESP() end end })
   ESPGroup:AddSlider("InlineSizeSlider", { Text = "内轮廓粗细", Min = 0.01, Max = 0.5, Default = 0.05, Rounding = 2, Callback = function(v) espSets.inSize = v; if espSets.enabled then refreshAllESP() end end })
-  
-  local WorldGroup = Tabs.World:AddLeftGroupbox("世界功能")
-  WorldGroup:AddToggle("LightingModeToggle", { Text = "高亮显示模式", Default = false, Callback = function(v) WV.LightingModeEnabled = v == true; WV.ApplyLightingMode() end })
-  WorldGroup:AddDropdown("TechnologyDropdown", { Values = {"Compatibility", "ShadowMap", "Voxel", "Future"}, Default = 2, Text = "显示样式", Callback = function(v)
-    if WV.LightingProfiles[v] == nil then return end
-    WV.LightingMode = v
-    WV.ApplyLightingMode()
-  end })
-  WorldGroup:AddToggle("WorldTimeToggle", { Text = "时间控制", Default = false, Callback = function(v) WV.WorldTimeEnabled = v; WV.WV_Dirty = true end })
-  WorldGroup:AddSlider("WorldTimeSlider", { Text = "时间设置", Min = 0, Max = 24, Default = 12, Rounding = 1, Callback = function(v) WV.WorldTime = v end })
-  WorldGroup:AddToggle("AmbientToggle", { Text = "环境自定义", Default = false, Callback = function(v) WV.AmbientEnabled = v; WV.WV_Dirty = true end })
-  WorldGroup:AddLabel("室内光照"):AddColorPicker('InLight', { Default = WV.AmbientColor, Title = "室内光照颜色", Callback = function(v) WV.AmbientColor = v end })
-  WorldGroup:AddLabel("室外光照"):AddColorPicker('OutLight', { Default = WV.OutdoorAmbientColor, Title = "室外光照颜色", Callback = function(v) WV.OutdoorAmbientColor = v end })
-  
-  local CameraGroup = Tabs.World:AddRightGroupbox("相机功能")
-  CameraGroup:AddSlider("CamFOVSlider", { Text = "相机视野范围", Min = 50, Max = 180, Default = 70, Rounding = 0, Callback = function(v) CAM_FOV = v end })
-  CameraGroup:AddSlider("CamDistSlider", { Text = "相机距离", Min = 1, Max = 40, Default = 10, Rounding = 0, Callback = function(v) LocalPlayer.CameraMaxZoomDistance = v; pcall(function() game:GetService("StarterPlayer").CameraMaxZoomDistance = v end) end })
-  
-  local SkyGroup = Tabs.World:AddLeftGroupbox("天空天气")
-  SkyGroup:AddToggle("SkyboxToggle", { Text = "天空设置", Default = false, Callback = function(v) WV.SkyboxEnabled = v; WV.WV_Dirty = true end })
-  SkyGroup:AddDropdown("SkyboxTypeDropdown", { Values = {"Black Storm", "Blue Space", "Realistic", "Stormy", "Pink"}, Default = 1, Text = "天空主题", Callback = function(v) WV.SkyboxType = v end })
-  SkyGroup:AddToggle("WeatherToggle", { Text = "天气设置", Default = false, Callback = function(v) WV.WeatherEnabled = v; WV.WV_Dirty = true; WV_WeatherPart.Parent = v and Workspace or nil end }):AddColorPicker('WeatherColor', { Default = WV.WeatherColor, Title = "颜色选择", Callback = function(v) WV.WeatherColor = v; WV_Emitter.Color = ColorSequence.new(v) end })
-  SkyGroup:AddDropdown("WeatherTypeDropdown", { Values = {"Rain", "Snow"}, Default = 1, Text = "天气类型", Callback = function(v) WV.WeatherType = v; if v == "Rain" then WV_Emitter.Texture = "rbxassetid://1822883048"; WV_Emitter.Speed = NumberRange.new(60); WV_Emitter.Size = NumberSequence.new(10) else WV_Emitter.Texture = "http://www.roblox.com/asset/?id=99851851"; WV_Emitter.Speed = NumberRange.new(30); WV_Emitter.Size = NumberSequence.new(0.35) end end })
-  SkyGroup:AddSlider("WeatherRateSlider", { Text = "天气强度", Min = 100, Max = 2000, Default = 600, Rounding = 1, Callback = function(v) WV_Emitter.Rate = v end })
-  
-  local AtmoGroup = Tabs.World:AddRightGroupbox("大气设置")
-  AtmoGroup:AddToggle("AtmosphereToggle", { Text = "大气设置", Default = false, Callback = function(v) WV.AtmosphereEnabled = v; WV.WV_Dirty = true end }):AddColorPicker('AtmoColor', { Default = WV.AtmoColor, Title = "颜色选择", Callback = function(v) WV.AtmoColor = v end })
-  AtmoGroup:AddLabel("衰变颜色"):AddColorPicker('AtmoDecayColor', { Default = WV.AtmoDecay, Title = "大气衰变颜色", Callback = function(v) WV.AtmoDecay = v end })
-  AtmoGroup:AddSlider("AtmoDensitySlider", { Text = "大气密度", Min = 0, Max = 1, Default = 0.35, Rounding = 2, Callback = function(v) WV.AtmoDensity = v end })
-  AtmoGroup:AddSlider("AtmoHazeSlider", { Text = "大气雾霾度", Min = 0, Max = 10, Default = 1, Rounding = 1, Callback = function(v) WV.AtmoHaze = v end })
-  AtmoGroup:AddSlider("AtmoGlareSlider", { Text = "大气眩光度", Min = 0, Max = 10, Default = 10, Rounding = 1, Callback = function(v) WV.AtmoGlare = v end })
-  
-  local AudioGroup = Tabs.World:AddRightGroupbox("音频功能")
-  AudioGroup:AddToggle("BGSoundToggle", { Text = "背景音效", Default = false, Callback = function(v) if v then WV_BGSound:Play() else WV_BGSound:Stop() end end })
-  AudioGroup:AddDropdown("BGTrackDropdown", { Values = {"Windy Winter", "Thunderstorm", "Light Rain", "Night", "Day"}, Default = 4, Text = "背景音轨", Callback = function(v) WV_BGSound.SoundId = WV_Sounds[v]; if WV_BGSound.IsPlaying then WV_BGSound:Stop(); WV_BGSound:Play() end end })
-  AudioGroup:AddSlider("BGVolumeSlider", { Text = "音量大小", Min = 0, Max = 100, Default = 25, Rounding = 1, Callback = function(v) WV_BGSound.Volume = v / 100 end })
   
   local AntiHitGroup = Tabs.Antis:AddLeftGroupbox("攻击屏蔽")
   AntiHitGroup:AddDropdown("HeadModeDropdown", { Values = {"Hide head", "Yaw head", "Custom"}, Default = "", Text = "头部模式", Callback = function(v)
@@ -3982,21 +3943,7 @@ Options.WhitelistDrop:SetValues(names)
 Library:Notify("已刷新，共 " .. #names .. " 名玩家", 2)
 end })
 
-local UIMenuGroup = Tabs.UISettings:AddLeftGroupbox("界面设置")
-UIMenuGroup:AddButton({ Text = "卸载界面", Func = function()
-  MC.SetSmoothCam(false)
-  WV.LightingModeEnabled = false
-  WV.ApplyLightingMode()
-  SpeedState, JumpState = false, false
-  Invis_Enabled, LF.Enabled, DS.Enabled = false, false, false
-  PoseState.Restore()
-  FlyOff()
-  AutoReload, MA.Enabled, SC.APM_Enabled, SC.AUS_Enabled = false, false, false, false
-  if SC.StopFarm then SC.StopFarm() end
-  clearReloadConnections()
-  if InfStaminaConnection then InfStaminaConnection:Disconnect(); InfStaminaConnection = nil end
-  Library:Unload()
-end })
+
 
 
 local shortcutGui = Instance.new("ScreenGui")
