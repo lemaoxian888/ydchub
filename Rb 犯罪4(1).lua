@@ -2348,7 +2348,7 @@ end)
 
 end
 local Window = Library:CreateWindow({
-  Title = 'Rb脚本中心|犯罪',
+  Title = 'YDCHUB | 犯罪',
   Footer = "付费版 v2 | Yungengxin",
   Icon = 124789743999677,
   Center = true,
@@ -2360,96 +2360,96 @@ local Window = Library:CreateWindow({
 })
 
 local Tabs = {
-Rage = Window:AddTab('主要功能', 'house'),
-Silent = Window:AddTab('子追功能', 'crosshair'),
-Camlock = Window:AddTab('自瞄功能', 'boxes'),
+Rage = Window:AddTab('核心功能', 'house'),
+Silent = Window:AddTab('子追辅助', 'crosshair'),
+Camlock = Window:AddTab('精准瞄准', 'boxes'),
 Visuals = Window:AddTab('视觉功能', 'eye'),
-World = Window:AddTab('世界功能', 'globe'),
-Antis = Window:AddTab('屏蔽功能', 'shield'),
-Player = Window:AddTab('玩家功能', 'users'),
-Misc = Window:AddTab('其他功能', 'wrench'),
-Target = Window:AddTab('目标功能', 'list'),
-UISettings = Window:AddTab('UI 设置', 'settings')
+World = Window:AddTab('环境设置', 'globe'),
+Antis = Window:AddTab('防护功能', 'shield'),
+Player = Window:AddTab('角色设置', 'users'),
+Misc = Window:AddTab('辅助工具', 'wrench'),
+Target = Window:AddTab('目标管理', 'list'),
+UISettings = Window:AddTab('界面设置', 'settings')
 }
 
 local RageGroup = Tabs.Rage:AddLeftGroupbox("狂暴设置")
-RageGroup:AddToggle("RagebotToggle", { Text = "愤怒机器人", Default = false, Callback = function(v) RB_State = v end }):AddKeyPicker("RagebotKB", { Default = 'None', Mode = 'Toggle', Text = '愤怒机器人' })
+RageGroup:AddToggle("RagebotToggle", { Text = "狂暴bot", Default = false, Callback = function(v) RB_State = v end }):AddKeyPicker("RagebotKB", { Default = 'None', Mode = 'Toggle', Text = '狂暴bot' })
 RageGroup:AddToggle("RapidFireToggle", { Text = "快速射击", Default = false, Callback = function(v) RF_State = v end })
-RageGroup:AddToggle("AutoReloadToggle", { Text = "自动装填", Default = false, Callback = function(v)
+RageGroup:AddToggle("AutoReloadToggle", { Text = "自动换弹", Default = false, Callback = function(v)
 AutoReload = v; if v then AutoReloadSetup() else clearReloadConnections() end
 end })
 RageGroup:AddToggle("DownCheckToggle", { Text = "下蹲检测", Default = false, Callback = function(v) DownCheck = v end })
 
-RageGroup:AddSlider("MaxCacheSlider", { Text = "设置最大射速", Min = 0.1, Max = 25, Default = 0.5, Rounding = 2, Callback = function(v) WB.Threshold = v end })
-RageGroup:AddSlider("OriginRadiusSlider", { Text = "设置命中率", Min = 0.1, Max = 20, Default = 18.5, Rounding = 2, Callback = function(v) Origin_Radius = v end })
-RageGroup:AddSlider("OriginScansSlider", { Text = "设置精准度", Min = 1, Max = 50, Default = 24, Rounding = 0, Callback = function(v) Origin_Scans = math.floor(v) end })
-RageGroup:AddSlider("ScanRateSlider", { Text = "设置攻击速度", Min = 1, Max = 60, Default = 14, Rounding = 0, Callback = function(v) ScanRate = math.floor(v) end })
-RageGroup:AddSlider("HitRadiusSlider", { Text = "设置命中半径", Min = 0.1, Max = 25, Default = 23.5, Rounding = 2, Callback = function(v) Hit_Radius = v end })
-RageGroup:AddSlider("HitScansSlider", { Text = "设置命中速度", Min = 1, Max = 50, Default = 24, Rounding = 0, Callback = function(v) Hit_Scans = math.floor(v) end })
+RageGroup:AddSlider("MaxCacheSlider", { Text = "最大射速", Min = 0.1, Max = 25, Default = 0.5, Rounding = 2, Callback = function(v) WB.Threshold = v end })
+RageGroup:AddSlider("OriginRadiusSlider", { Text = "命中率", Min = 0.1, Max = 20, Default = 18.5, Rounding = 2, Callback = function(v) Origin_Radius = v end })
+RageGroup:AddSlider("OriginScansSlider", { Text = "精准度", Min = 1, Max = 50, Default = 24, Rounding = 0, Callback = function(v) Origin_Scans = math.floor(v) end })
+RageGroup:AddSlider("ScanRateSlider", { Text = "攻击速度", Min = 1, Max = 60, Default = 14, Rounding = 0, Callback = function(v) ScanRate = math.floor(v) end })
+RageGroup:AddSlider("HitRadiusSlider", { Text = "命中半径", Min = 0.1, Max = 25, Default = 23.5, Rounding = 2, Callback = function(v) Hit_Radius = v end })
+RageGroup:AddSlider("HitScansSlider", { Text = "命中速度", Min = 1, Max = 50, Default = 24, Rounding = 0, Callback = function(v) Hit_Scans = math.floor(v) end })
 
 local TargetGroup = Tabs.Rage:AddRightGroupbox("目标选择")
-TargetGroup:AddDropdown("TargetModeDropdown", { Values = {"Near", "Mouse", "Centre", "Lock"}, Default = 1, Text = "选择目标模式", Callback = function(v) TargetMode = v end })
-TargetGroup:AddDropdown("HitSoundDropdown", { Values = {"None", "Skeet", "Neverlose", "Gamesense"}, Default = 1, Text = "选择命中音效", Callback = function(v) HitSoundSelection = v end })
+TargetGroup:AddDropdown("TargetModeDropdown", { Values = {"Near", "Mouse", "Centre", "Lock"}, Default = 1, Text = "目标选择模式", Callback = function(v) TargetMode = v end })
+TargetGroup:AddDropdown("HitSoundDropdown", { Values = {"None", "Skeet", "Neverlose", "Gamesense"}, Default = 1, Text = "命中音效", Callback = function(v) HitSoundSelection = v end })
 
 local MeleeGroup = Tabs.Rage:AddRightGroupbox("近战功能")
 MeleeGroup:AddToggle("MeleeAuraToggle", { Text = "近战光环", Default = false, Callback = function(v) MA.Enabled = v
   if v then StartMeleeLoop()
   end
 end }):AddKeyPicker("MeleeAuraKB", { Default = 'None', Mode = 'Toggle', Text = '近战光环' })
-MeleeGroup:AddToggle("MeleeTargetOnlyToggle", { Text = "只打一人", Default = false, Callback = function(v) MA.TargetOnly = v end })
+MeleeGroup:AddToggle("MeleeTargetOnlyToggle", { Text = "单目标攻击", Default = false, Callback = function(v) MA.TargetOnly = v end })
 MeleeGroup:AddToggle("MeleeDownCheckToggle", { Text = "下蹲检测", Default = false, Callback = function(v) MA.DownCheck = v end })
 MeleeGroup:AddToggle("MeleeShowAnimToggle", { Text = "显示动画", Default = true, Callback = function(v) MA.ShowAnim = v end })
-MeleeGroup:AddSlider("MeleeDistanceSlider", { Text = "设置光环距离", Min = 5, Max = 25, Default = 20, Rounding = 0, Callback = function(v) MA.Distance = v end })
-MeleeGroup:AddDropdown("MeleePartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 1, Text = "选择打击部位", Callback = function(v) MA.TargetPart = v end })
+MeleeGroup:AddSlider("MeleeDistanceSlider", { Text = "攻击光环范围", Min = 5, Max = 25, Default = 20, Rounding = 0, Callback = function(v) MA.Distance = v end })
+MeleeGroup:AddDropdown("MeleePartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 1, Text = "攻击部位", Callback = function(v) MA.TargetPart = v end })
 
 local SilentGroup = Tabs.Silent:AddLeftGroupbox("子追设置")
-SilentGroup:AddToggle("SilentToggle", { Text = "开启子追", Default = false, Callback = function(v) SA.Enabled = v end }):AddKeyPicker("SilentKB", { Default = 'None', Mode = 'Toggle', Text = '开启子追' })
-SilentGroup:AddDropdown("SilentPartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 2, Text = "选择部位", Callback = function(v)
+SilentGroup:AddToggle("SilentToggle", { Text = "启用子追", Default = false, Callback = function(v) SA.Enabled = v end }):AddKeyPicker("SilentKB", { Default = 'None', Mode = 'Toggle', Text = '启用子追' })
+SilentGroup:AddDropdown("SilentPartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 2, Text = "目标部位", Callback = function(v)
 if v == "Random" then SA.IsRandom = true; SA.RandomIdx = 1; SA.RandomTimer = 0; SA.TargetPart = SA.RandomParts[1]
 else SA.IsRandom = false; SA.TargetPart = v end
 end })
-SilentGroup:AddSlider("HitChanceSlider", { Text = "设置命中几率", Min = 0, Max = 100, Default = 100, Rounding = 0, Callback = function(v) SA.HitChance = v end })
+SilentGroup:AddSlider("HitChanceSlider", { Text = "命中概率", Min = 0, Max = 100, Default = 100, Rounding = 0, Callback = function(v) SA.HitChance = v end })
 SilentGroup:AddToggle("WallCheckToggle", { Text = "墙壁检测", Default = true, Callback = function(v) SA.WallCheck = v end })
 
 local FOVGroup = Tabs.Silent:AddRightGroupbox("FOV设置")
-FOVGroup:AddToggle("DrawFOVToggle", { Text = "显示 FOV", Default = false, Callback = function(v) SA.FOV_Visible = v end }):AddColorPicker('FOVColorPicker', { Default = Color3.fromRGB(255, 0, 0), Title = "选择颜色", Callback = function(v) SA.FOV_Color = v end })
-FOVGroup:AddDropdown("FOVPositionDropdown", { Values = {"Center", "Mouse"}, Default = 1, Text = "选择显示位置", Callback = function(v) SA.FOV_PositionMode = v end })
-FOVGroup:AddSlider("FOVRadiusSlider", { Text = "设置半径", Min = 10, Max = 600, Default = 100, Rounding = 0, Callback = function(v) SA.FOV_Radius = v end })
-FOVGroup:AddSlider("FOVSidesSlider", { Text = "设置粗细", Min = 3, Max = 32, Default = 16, Rounding = 0, Callback = function(v) SA.FOV_Sides = math.floor(v) end })
+FOVGroup:AddToggle("DrawFOVToggle", { Text = "显示Fov圈", Default = false, Callback = function(v) SA.FOV_Visible = v end }):AddColorPicker('FOVColorPicker', { Default = Color3.fromRGB(255, 0, 0), Title = "颜色选择", Callback = function(v) SA.FOV_Color = v end })
+FOVGroup:AddDropdown("FOVPositionDropdown", { Values = {"Center", "Mouse"}, Default = 1, Text = "显示位置", Callback = function(v) SA.FOV_PositionMode = v end })
+FOVGroup:AddSlider("FOVRadiusSlider", { Text = "Fov圈半径", Min = 10, Max = 600, Default = 100, Rounding = 0, Callback = function(v) SA.FOV_Radius = v end })
+FOVGroup:AddSlider("FOVSidesSlider", { Text = "线条粗细", Min = 3, Max = 32, Default = 16, Rounding = 0, Callback = function(v) SA.FOV_Sides = math.floor(v) end })
 FOVGroup:AddToggle("FOVSpinToggle", { Text = "旋转", Default = false, Callback = function(v) SA.FOV_SpinEnabled = v end })
-FOVGroup:AddSlider("FOVSpinSpeedSlider", { Text = "设置旋转速度", Min = 0, Max = 500, Default = 50, Rounding = 0, Callback = function(v) SA.FOV_SpinSpeed = v end })
+FOVGroup:AddSlider("FOVSpinSpeedSlider", { Text = "旋转速度", Min = 0, Max = 500, Default = 50, Rounding = 0, Callback = function(v) SA.FOV_SpinSpeed = v end })
 
 local CamlockGroup = Tabs.Camlock:AddLeftGroupbox("自瞄设置")
-CamlockGroup:AddToggle("CamlockToggle", { Text = "开启自瞄", Default = false, Callback = function(v) CL.Enabled = v end }):AddKeyPicker("CamlockKB", { Default = 'None', Mode = 'Toggle', Text = '开启自瞄' })
-CamlockGroup:AddToggle("TargetOnlyToggle", { Text = "只瞄一人", Default = false, Callback = function(v) CL.TargetOnly = v end })
+CamlockGroup:AddToggle("CamlockToggle", { Text = "开启/关闭自瞄", Default = false, Callback = function(v) CL.Enabled = v end }):AddKeyPicker("CamlockKB", { Default = 'None', Mode = 'Toggle', Text = '开启/关闭自瞄' })
+CamlockGroup:AddToggle("TargetOnlyToggle", { Text = "单目标瞄准", Default = false, Callback = function(v) CL.TargetOnly = v end })
 CamlockGroup:AddToggle("AutoPredictionToggle", { Text = "预判自瞄", Default = false, Callback = function(v) CL.AutoPrediction = v end })
 CamlockGroup:AddToggle("DownCheckCamToggle", { Text = "下蹲检测", Default = false, Callback = function(v) CL.DownCheck = v end })
-CamlockGroup:AddSlider("CamlockFOVSlider", { Text = "设置自瞄范围", Min = 10, Max = 800, Default = 170, Rounding = 0, Callback = function(v) CL.FOV = v end })
-CamlockGroup:AddSlider("CamlockPowerSlider", { Text = "设置自瞄强度", Min = 0.1, Max = 1, Default = 1, Rounding = 1, Callback = function(v) CL.Power = v end })
-CamlockGroup:AddSlider("CamlockShakeSlider", { Text = "设置自瞄摆动", Min = 0, Max = 1, Default = 0.2, Rounding = 1, Callback = function(v) CL.Shake = v end })
-CamlockGroup:AddSlider("CamlockDelaySlider", { Text = "设置自瞄延迟", Min = 0.1, Max = 1, Default = 0.1, Rounding = 1, Callback = function(v) CL.Delay = v end })
+CamlockGroup:AddSlider("CamlockFOVSlider", { Text = "自瞄范围", Min = 10, Max = 800, Default = 170, Rounding = 0, Callback = function(v) CL.FOV = v end })
+CamlockGroup:AddSlider("CamlockPowerSlider", { Text = "自瞄强度", Min = 0.1, Max = 1, Default = 1, Rounding = 1, Callback = function(v) CL.Power = v end })
+CamlockGroup:AddSlider("CamlockShakeSlider", { Text = "自瞄摆动", Min = 0, Max = 1, Default = 0.2, Rounding = 1, Callback = function(v) CL.Shake = v end })
+CamlockGroup:AddSlider("CamlockDelaySlider", { Text = "自瞄延迟", Min = 0.1, Max = 1, Default = 0.1, Rounding = 1, Callback = function(v) CL.Delay = v end })
 
 local CLPartsGroup = Tabs.Camlock:AddRightGroupbox("自瞄配置")
-CLPartsGroup:AddDropdown("CamlockPartsDropdown", { Values = {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 1, Multi = true, Text = "选择自瞄部位", Callback = function(v)
+CLPartsGroup:AddDropdown("CamlockPartsDropdown", { Values = {"Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 1, Multi = true, Text = "瞄准部位", Callback = function(v)
 CL.TargetParts = {}
 for key, val in pairs(v) do if val then table.insert(CL.TargetParts, key) end end
 if #CL.TargetParts == 0 then CL.TargetParts = {"Head"} end
 end })
 
 local NoRecoilGroup = Tabs.Camlock:AddRightGroupbox("后坐力控制")
-NoRecoilGroup:AddToggle("NoRecoilToggle", { Text = "无后座力", Default = false, Callback = function(v) if v then NR_Enable() else NR_Disable() end end })
-NoRecoilGroup:AddSlider("RecoilValSlider", { Text = "设置后坐力", Min = 0, Max = 1, Default = 0, Rounding = 1, Callback = function(v) NR.RecoilVal = v; if NR.Enabled then NR_Apply() end end })
+NoRecoilGroup:AddToggle("NoRecoilToggle", { Text = "消除后坐力", Default = false, Callback = function(v) if v then NR_Enable() else NR_Disable() end end })
+NoRecoilGroup:AddSlider("RecoilValSlider", { Text = "后坐力强度", Min = 0, Max = 1, Default = 0, Rounding = 1, Callback = function(v) NR.RecoilVal = v; if NR.Enabled then NR_Apply() end end })
 
 local SkinGroup = Tabs.Visuals:AddLeftGroupbox("皮肤功能")
-SkinGroup:AddToggle("BodyFFToggle", { Text = "力场身体", Default = false, Callback = function(v)
+SkinGroup:AddToggle("BodyFFToggle", { Text = "身体力场", Default = false, Callback = function(v)
 FF_S.BodyEnabled = v
 if v then
   local char = LocalPlayer.Character
   if char then for _, p in ipairs(char:GetChildren()) do if IsBodyPart(p) and not FF_S.BodyProps[p] then FF_S.BodyProps[p] = {Material=p.Material, Color=p.Color} end end end
   task.delay(0.1, function() if FF_S.BodyEnabled then ApplyBodyFF() end end)
 else RestoreBody() end
-end }):AddColorPicker('BodyFFColor', { Default = FF_S.Color, Title = "选择颜色", Callback = function(c) FF_S.Color = c; if FF_S.BodyEnabled then ApplyBodyFF() end end })
-SkinGroup:AddToggle("ToolFFToggle", { Text = "力场工具", Default = false, Callback = function(v)
+end }):AddColorPicker('BodyFFColor', { Default = FF_S.Color, Title = "颜色选择", Callback = function(c) FF_S.Color = c; if FF_S.BodyEnabled then ApplyBodyFF() end end })
+SkinGroup:AddToggle("ToolFFToggle", { Text = "工具力场", Default = false, Callback = function(v)
 FF_S.ToolEnabled = v
 if v then
   local char = LocalPlayer.Character; local tool = char and char:FindFirstChildOfClass("Tool")
@@ -2459,26 +2459,26 @@ else RestoreTool() end
 end })
 
 local TracerGroup = Tabs.Visuals:AddRightGroupbox("子弹显示")
-TracerGroup:AddToggle("TracerToggle", { Text = "子弹显示", Default = false, Callback = function(v) TR.Enabled = v end }):AddColorPicker('TracerColor', { Default = TR.Color, Title = "选择颜色", Callback = function(c) TR.Color = c end })
-TracerGroup:AddSlider("TracerSizeSlider", { Text = "设置大小", Min = 0.1, Max = 10, Default = 1, Rounding = 1, Callback = function(v) TR.Size = v end })
+TracerGroup:AddToggle("TracerToggle", { Text = "弹道显示", Default = false, Callback = function(v) TR.Enabled = v end }):AddColorPicker('TracerColor', { Default = TR.Color, Title = "颜色选择", Callback = function(c) TR.Color = c end })
+TracerGroup:AddSlider("TracerSizeSlider", { Text = "范围大小", Min = 0.1, Max = 10, Default = 1, Rounding = 1, Callback = function(v) TR.Size = v end })
 
 local HitLogGroup = Tabs.Visuals:AddLeftGroupbox("命中日志")
-HitLogGroup:AddToggle("HitLogToggle", { Text = "命中日志", Default = false, Callback = function(v) HitLogEnabled = v; if HitLog.Gui then HitLog.Gui.Enabled = v end end })
+HitLogGroup:AddToggle("HitLogToggle", { Text = "命中记录", Default = false, Callback = function(v) HitLogEnabled = v; if HitLog.Gui then HitLog.Gui.Enabled = v end end })
 
 local AmbienceGroup = Tabs.Visuals:AddRightGroupbox("氛围功能")
-AmbienceGroup:AddToggle("AmbienceToggle", { Text = "氛围", Default = false, Callback = function(v)
+AmbienceGroup:AddToggle("AmbienceToggle", { Text = "环境氛围", Default = false, Callback = function(v)
 AMB.Enabled = v; AMB_Dirty = true; if not v then local cc = Camera:FindFirstChild("CATColorCorr"); if cc then cc.Enabled = false end end
-end }):AddColorPicker('AmbColor', { Default = AMB.Color, Title = "选择雾的颜色", Callback = function(c) AMB.Color = c; AMB_Dirty = true end })
-AmbienceGroup:AddSlider("FogDensitySlider", { Text = "设置雾的密度", Min = 0, Max = 1, Default = 0.45, Rounding = 2, Callback = function(v) AMB.Density = v; AMB_Dirty = true end })
-AmbienceGroup:AddSlider("BrightnessSlider", { Text = "设置亮度", Min = -1, Max = 1, Default = 0.15, Rounding = 2, Callback = function(v) AMB.Brightness = v end })
+end }):AddColorPicker('AmbColor', { Default = AMB.Color, Title = "雾效颜色", Callback = function(c) AMB.Color = c; AMB_Dirty = true end })
+AmbienceGroup:AddSlider("FogDensitySlider", { Text = "雾效密度", Min = 0, Max = 1, Default = 0.45, Rounding = 2, Callback = function(v) AMB.Density = v; AMB_Dirty = true end })
+AmbienceGroup:AddSlider("BrightnessSlider", { Text = "环境亮度", Min = -1, Max = 1, Default = 0.15, Rounding = 2, Callback = function(v) AMB.Brightness = v end })
 
 local ESPGroup = Tabs.Visuals:AddLeftGroupbox("透视功能")
 ESPGroup:AddToggle("NametagToggle", { Text = "显示名字", Default = false, Callback = function(v) NametagEnabled = v; if not v then for _, p in pairs(Players:GetPlayers()) do local t = p.Character and p.Character:FindFirstChild("CAT_NameTag"); if t then t.Enabled = false end end end end })
 ESPGroup:AddToggle("DistanceToggle", { Text = "显示距离", Default = false, Callback = function(v) DistanceEnabled = v end })
 ESPGroup:AddToggle("HealthToggle", { Text = "显示血量", Default = false, Callback = function(v) HealthEnabled = v end })
-ESPGroup:AddToggle("SafeChamsToggle", { Text = "安全高亮", Default = false, Callback = function(v) SafeChamsEnabled = v; if v then StartSafeChams() end end })
+ESPGroup:AddToggle("SafeChamsToggle", { Text = "安全高亮显示", Default = false, Callback = function(v) SafeChamsEnabled = v; if v then StartSafeChams() end end })
 
-ESPGroup:AddToggle("ChamsToggle", { Text = "普通高亮", Default = false, Callback = function(v)
+ESPGroup:AddToggle("ChamsToggle", { Text = "常规高亮显示", Default = false, Callback = function(v)
 espSets.enabled = v
 if not v then
   if BoxESP.Conn.M then BoxESP.Conn.M:Disconnect() end
@@ -2488,59 +2488,59 @@ if not v then
     local function s(p) if p == LocalPlayer then return end; BoxESP.Conn[p] = p.CharacterAdded:Connect(function() task.wait(0.5); updatePlayerBoxes(p) end); if p.Character then updatePlayerBoxes(p) end end
     for _, p in pairs(Players:GetPlayers()) do s(p) end; BoxESP.Conn.M = Players.PlayerAdded:Connect(s)
     end
-  end }):AddColorPicker('OutColor', { Default = espSets.outCol, Title = "选择外线颜色", Callback = function(c) espSets.outCol = c; if espSets.enabled then refreshAllESP() end end })
+  end }):AddColorPicker('OutColor', { Default = espSets.outCol, Title = "外轮廓颜色", Callback = function(c) espSets.outCol = c; if espSets.enabled then refreshAllESP() end end })
   
-  ESPGroup:AddToggle("ESPTargetOnlyToggle", { Text = "透视一人", Default = false, Callback = function(v) espSets.targetOnly = v; if espSets.enabled then refreshAllESP() end end })
-  ESPGroup:AddToggle("OutlineToggle", { Text = "显示外线", Default = true, Callback = function(v) espSets.outline = v; if espSets.enabled then refreshAllESP() end end })
-  ESPGroup:AddToggle("InlineToggle", { Text = "显示内线", Default = true, Callback = function(v) espSets.inline = v; if espSets.enabled then refreshAllESP() end end }):AddColorPicker('InColor', { Default = espSets.inCol, Title = "选择内线颜色", Callback = function(c) espSets.inCol = c; if espSets.enabled then refreshAllESP() end end })
-  ESPGroup:AddSlider("OutlineSizeSlider", { Text = "设置外线大小", Min = 0.01, Max = 1, Default = 0.1, Rounding = 2, Callback = function(v) espSets.outSize = v; if espSets.enabled then refreshAllESP() end end })
-  ESPGroup:AddSlider("InlineSizeSlider", { Text = "设置内线大小", Min = 0.01, Max = 0.5, Default = 0.05, Rounding = 2, Callback = function(v) espSets.inSize = v; if espSets.enabled then refreshAllESP() end end })
+  ESPGroup:AddToggle("ESPTargetOnlyToggle", { Text = "单人透视", Default = false, Callback = function(v) espSets.targetOnly = v; if espSets.enabled then refreshAllESP() end end })
+  ESPGroup:AddToggle("OutlineToggle", { Text = "显示外轮廓", Default = true, Callback = function(v) espSets.outline = v; if espSets.enabled then refreshAllESP() end end })
+  ESPGroup:AddToggle("InlineToggle", { Text = "显示内轮廓", Default = true, Callback = function(v) espSets.inline = v; if espSets.enabled then refreshAllESP() end end }):AddColorPicker('InColor', { Default = espSets.inCol, Title = "内轮廓颜色", Callback = function(c) espSets.inCol = c; if espSets.enabled then refreshAllESP() end end })
+  ESPGroup:AddSlider("OutlineSizeSlider", { Text = "外轮廓粗细", Min = 0.01, Max = 1, Default = 0.1, Rounding = 2, Callback = function(v) espSets.outSize = v; if espSets.enabled then refreshAllESP() end end })
+  ESPGroup:AddSlider("InlineSizeSlider", { Text = "内轮廓粗细", Min = 0.01, Max = 0.5, Default = 0.05, Rounding = 2, Callback = function(v) espSets.inSize = v; if espSets.enabled then refreshAllESP() end end })
   
   local WorldGroup = Tabs.World:AddLeftGroupbox("世界功能")
-  WorldGroup:AddToggle("LightingModeToggle", { Text = "高亮模式", Default = false, Callback = function(v) WV.LightingModeEnabled = v == true; WV.ApplyLightingMode() end })
-  WorldGroup:AddDropdown("TechnologyDropdown", { Values = {"Compatibility", "ShadowMap", "Voxel", "Future"}, Default = 2, Text = "选择样式", Callback = function(v)
+  WorldGroup:AddToggle("LightingModeToggle", { Text = "高亮显示模式", Default = false, Callback = function(v) WV.LightingModeEnabled = v == true; WV.ApplyLightingMode() end })
+  WorldGroup:AddDropdown("TechnologyDropdown", { Values = {"Compatibility", "ShadowMap", "Voxel", "Future"}, Default = 2, Text = "显示样式", Callback = function(v)
     if WV.LightingProfiles[v] == nil then return end
     WV.LightingMode = v
     WV.ApplyLightingMode()
   end })
-  WorldGroup:AddToggle("WorldTimeToggle", { Text = "修改时间", Default = false, Callback = function(v) WV.WorldTimeEnabled = v; WV.WV_Dirty = true end })
-  WorldGroup:AddSlider("WorldTimeSlider", { Text = "设置时间", Min = 0, Max = 24, Default = 12, Rounding = 1, Callback = function(v) WV.WorldTime = v end })
-  WorldGroup:AddToggle("AmbientToggle", { Text = "自定义环境", Default = false, Callback = function(v) WV.AmbientEnabled = v; WV.WV_Dirty = true end })
+  WorldGroup:AddToggle("WorldTimeToggle", { Text = "时间控制", Default = false, Callback = function(v) WV.WorldTimeEnabled = v; WV.WV_Dirty = true end })
+  WorldGroup:AddSlider("WorldTimeSlider", { Text = "时间设置", Min = 0, Max = 24, Default = 12, Rounding = 1, Callback = function(v) WV.WorldTime = v end })
+  WorldGroup:AddToggle("AmbientToggle", { Text = "环境自定义", Default = false, Callback = function(v) WV.AmbientEnabled = v; WV.WV_Dirty = true end })
   WorldGroup:AddLabel("室内光照"):AddColorPicker('InLight', { Default = WV.AmbientColor, Title = "室内光照颜色", Callback = function(v) WV.AmbientColor = v end })
   WorldGroup:AddLabel("室外光照"):AddColorPicker('OutLight', { Default = WV.OutdoorAmbientColor, Title = "室外光照颜色", Callback = function(v) WV.OutdoorAmbientColor = v end })
   
   local CameraGroup = Tabs.World:AddRightGroupbox("相机功能")
-  CameraGroup:AddSlider("CamFOVSlider", { Text = "设置相机FOV", Min = 50, Max = 180, Default = 70, Rounding = 0, Callback = function(v) CAM_FOV = v end })
-  CameraGroup:AddSlider("CamDistSlider", { Text = "设置相机距离", Min = 1, Max = 40, Default = 10, Rounding = 0, Callback = function(v) LocalPlayer.CameraMaxZoomDistance = v; pcall(function() game:GetService("StarterPlayer").CameraMaxZoomDistance = v end) end })
+  CameraGroup:AddSlider("CamFOVSlider", { Text = "相机视野范围", Min = 50, Max = 180, Default = 70, Rounding = 0, Callback = function(v) CAM_FOV = v end })
+  CameraGroup:AddSlider("CamDistSlider", { Text = "相机距离", Min = 1, Max = 40, Default = 10, Rounding = 0, Callback = function(v) LocalPlayer.CameraMaxZoomDistance = v; pcall(function() game:GetService("StarterPlayer").CameraMaxZoomDistance = v end) end })
   
   local SkyGroup = Tabs.World:AddLeftGroupbox("天空天气")
-  SkyGroup:AddToggle("SkyboxToggle", { Text = "修改天空", Default = false, Callback = function(v) WV.SkyboxEnabled = v; WV.WV_Dirty = true end })
-  SkyGroup:AddDropdown("SkyboxTypeDropdown", { Values = {"Black Storm", "Blue Space", "Realistic", "Stormy", "Pink"}, Default = 1, Text = "选择天空主题", Callback = function(v) WV.SkyboxType = v end })
-  SkyGroup:AddToggle("WeatherToggle", { Text = "修改天气", Default = false, Callback = function(v) WV.WeatherEnabled = v; WV.WV_Dirty = true; WV_WeatherPart.Parent = v and Workspace or nil end }):AddColorPicker('WeatherColor', { Default = WV.WeatherColor, Title = "选择颜色", Callback = function(v) WV.WeatherColor = v; WV_Emitter.Color = ColorSequence.new(v) end })
-  SkyGroup:AddDropdown("WeatherTypeDropdown", { Values = {"Rain", "Snow"}, Default = 1, Text = "选择天气类型", Callback = function(v) WV.WeatherType = v; if v == "Rain" then WV_Emitter.Texture = "rbxassetid://1822883048"; WV_Emitter.Speed = NumberRange.new(60); WV_Emitter.Size = NumberSequence.new(10) else WV_Emitter.Texture = "http://www.roblox.com/asset/?id=99851851"; WV_Emitter.Speed = NumberRange.new(30); WV_Emitter.Size = NumberSequence.new(0.35) end end })
-  SkyGroup:AddSlider("WeatherRateSlider", { Text = "设置天气速率", Min = 100, Max = 2000, Default = 600, Rounding = 1, Callback = function(v) WV_Emitter.Rate = v end })
+  SkyGroup:AddToggle("SkyboxToggle", { Text = "天空设置", Default = false, Callback = function(v) WV.SkyboxEnabled = v; WV.WV_Dirty = true end })
+  SkyGroup:AddDropdown("SkyboxTypeDropdown", { Values = {"Black Storm", "Blue Space", "Realistic", "Stormy", "Pink"}, Default = 1, Text = "天空主题", Callback = function(v) WV.SkyboxType = v end })
+  SkyGroup:AddToggle("WeatherToggle", { Text = "天气设置", Default = false, Callback = function(v) WV.WeatherEnabled = v; WV.WV_Dirty = true; WV_WeatherPart.Parent = v and Workspace or nil end }):AddColorPicker('WeatherColor', { Default = WV.WeatherColor, Title = "颜色选择", Callback = function(v) WV.WeatherColor = v; WV_Emitter.Color = ColorSequence.new(v) end })
+  SkyGroup:AddDropdown("WeatherTypeDropdown", { Values = {"Rain", "Snow"}, Default = 1, Text = "天气类型", Callback = function(v) WV.WeatherType = v; if v == "Rain" then WV_Emitter.Texture = "rbxassetid://1822883048"; WV_Emitter.Speed = NumberRange.new(60); WV_Emitter.Size = NumberSequence.new(10) else WV_Emitter.Texture = "http://www.roblox.com/asset/?id=99851851"; WV_Emitter.Speed = NumberRange.new(30); WV_Emitter.Size = NumberSequence.new(0.35) end end })
+  SkyGroup:AddSlider("WeatherRateSlider", { Text = "天气强度", Min = 100, Max = 2000, Default = 600, Rounding = 1, Callback = function(v) WV_Emitter.Rate = v end })
   
   local AtmoGroup = Tabs.World:AddRightGroupbox("大气设置")
-  AtmoGroup:AddToggle("AtmosphereToggle", { Text = "修改大气", Default = false, Callback = function(v) WV.AtmosphereEnabled = v; WV.WV_Dirty = true end }):AddColorPicker('AtmoColor', { Default = WV.AtmoColor, Title = "选择颜色", Callback = function(v) WV.AtmoColor = v end })
-  AtmoGroup:AddLabel("衰变颜色"):AddColorPicker('AtmoDecayColor', { Default = WV.AtmoDecay, Title = "选择衰变颜色", Callback = function(v) WV.AtmoDecay = v end })
-  AtmoGroup:AddSlider("AtmoDensitySlider", { Text = "设置大气密度", Min = 0, Max = 1, Default = 0.35, Rounding = 2, Callback = function(v) WV.AtmoDensity = v end })
-  AtmoGroup:AddSlider("AtmoHazeSlider", { Text = "设置大气雾霾", Min = 0, Max = 10, Default = 1, Rounding = 1, Callback = function(v) WV.AtmoHaze = v end })
-  AtmoGroup:AddSlider("AtmoGlareSlider", { Text = "设置大气眩光", Min = 0, Max = 10, Default = 10, Rounding = 1, Callback = function(v) WV.AtmoGlare = v end })
+  AtmoGroup:AddToggle("AtmosphereToggle", { Text = "大气设置", Default = false, Callback = function(v) WV.AtmosphereEnabled = v; WV.WV_Dirty = true end }):AddColorPicker('AtmoColor', { Default = WV.AtmoColor, Title = "颜色选择", Callback = function(v) WV.AtmoColor = v end })
+  AtmoGroup:AddLabel("衰变颜色"):AddColorPicker('AtmoDecayColor', { Default = WV.AtmoDecay, Title = "大气衰变颜色", Callback = function(v) WV.AtmoDecay = v end })
+  AtmoGroup:AddSlider("AtmoDensitySlider", { Text = "大气密度", Min = 0, Max = 1, Default = 0.35, Rounding = 2, Callback = function(v) WV.AtmoDensity = v end })
+  AtmoGroup:AddSlider("AtmoHazeSlider", { Text = "大气雾霾度", Min = 0, Max = 10, Default = 1, Rounding = 1, Callback = function(v) WV.AtmoHaze = v end })
+  AtmoGroup:AddSlider("AtmoGlareSlider", { Text = "大气眩光度", Min = 0, Max = 10, Default = 10, Rounding = 1, Callback = function(v) WV.AtmoGlare = v end })
   
   local AudioGroup = Tabs.World:AddRightGroupbox("音频功能")
-  AudioGroup:AddToggle("BGSoundToggle", { Text = "背景噪音", Default = false, Callback = function(v) if v then WV_BGSound:Play() else WV_BGSound:Stop() end end })
-  AudioGroup:AddDropdown("BGTrackDropdown", { Values = {"Windy Winter", "Thunderstorm", "Light Rain", "Night", "Day"}, Default = 4, Text = "选择音轨", Callback = function(v) WV_BGSound.SoundId = WV_Sounds[v]; if WV_BGSound.IsPlaying then WV_BGSound:Stop(); WV_BGSound:Play() end end })
-  AudioGroup:AddSlider("BGVolumeSlider", { Text = "设置音量", Min = 0, Max = 100, Default = 25, Rounding = 1, Callback = function(v) WV_BGSound.Volume = v / 100 end })
+  AudioGroup:AddToggle("BGSoundToggle", { Text = "背景音效", Default = false, Callback = function(v) if v then WV_BGSound:Play() else WV_BGSound:Stop() end end })
+  AudioGroup:AddDropdown("BGTrackDropdown", { Values = {"Windy Winter", "Thunderstorm", "Light Rain", "Night", "Day"}, Default = 4, Text = "背景音轨", Callback = function(v) WV_BGSound.SoundId = WV_Sounds[v]; if WV_BGSound.IsPlaying then WV_BGSound:Stop(); WV_BGSound:Play() end end })
+  AudioGroup:AddSlider("BGVolumeSlider", { Text = "音量大小", Min = 0, Max = 100, Default = 25, Rounding = 1, Callback = function(v) WV_BGSound.Volume = v / 100 end })
   
   local AntiHitGroup = Tabs.Antis:AddLeftGroupbox("攻击屏蔽")
-  AntiHitGroup:AddDropdown("HeadModeDropdown", { Values = {"Hide head", "Yaw head", "Custom"}, Default = "", Text = "选择头部模式", Callback = function(v)
+  AntiHitGroup:AddDropdown("HeadModeDropdown", { Values = {"Hide head", "Yaw head", "Custom"}, Default = "", Text = "头部模式", Callback = function(v)
   if not v or v == "" then if OriginalNeckC0 then local ch = LocalPlayer.Character; if ch then local hd = ch:FindFirstChild("Head"); local ts = ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso"); local nk = (hd and hd:FindFirstChild("Neck")) or (ts and ts:FindFirstChild("Neck")); if nk then nk.C0 = OriginalNeckC0; nk.C1 = OriginalNeckC1 end end; OriginalNeckC0, OriginalNeckC1 = nil, nil end end
   HeadYawTime = 0; HeadMode = v
 end })
-AntiHitGroup:AddSlider("CustomYawSlider", { Text = "设置偏移数值", Min = -90, Max = 90, Default = 30, Rounding = 1, Callback = function(v) HeadYaw = v; HeadCustomYaw = v end })
-AntiHitGroup:AddSlider("RotSpeedSlider", { Text = "设置旋转速度", Min = -50, Max = 50, Default = 30, Rounding = 1, Callback = function(v) HeadRotSpeed = v end })
-AntiHitGroup:AddDropdown("HandsModeDropdown", { Values = {"Hands up", "Open hands"}, Default = "", Text = "选择手部模式", Callback = function(v) HandsModSelection = v end })
-AntiHitGroup:AddToggle("LuanFeiToggle", { Text = "反自瞄", Default = false, Callback = function(v)
+AntiHitGroup:AddSlider("CustomYawSlider", { Text = "偏移量", Min = -90, Max = 90, Default = 30, Rounding = 1, Callback = function(v) HeadYaw = v; HeadCustomYaw = v end })
+AntiHitGroup:AddSlider("RotSpeedSlider", { Text = "旋转速度", Min = -50, Max = 50, Default = 30, Rounding = 1, Callback = function(v) HeadRotSpeed = v end })
+AntiHitGroup:AddDropdown("HandsModeDropdown", { Values = {"Hands up", "Open hands"}, Default = "", Text = "手部模式", Callback = function(v) HandsModSelection = v end })
+AntiHitGroup:AddToggle("LuanFeiToggle", { Text = "反制自瞄", Default = false, Callback = function(v)
   LF.Enabled = v
   if not v then
     PoseState.Restore()
@@ -2559,25 +2559,25 @@ AntiHitGroup:AddToggle("InvisibleToggle", { Text = "隐身", Default = false, Ca
 end })
 
 local DesyncGroup = Tabs.Antis:AddRightGroupbox("假身功能")
-DesyncGroup:AddToggle("DesyncToggle", { Text = "开启假身", Default = false, Callback = function(v)
+DesyncGroup:AddToggle("DesyncToggle", { Text = "启用假身", Default = false, Callback = function(v)
   DS.Enabled = v
   if not v then PoseState.Restore(); DS.AppliedOffset, DS.CurrentOffset = Vector3.zero, Vector3.zero; DS.Model.Parent = nil end
 end })
 DesyncGroup:AddToggle("DesyncVisualizeToggle", { Text = "显示假身位置", Default = true, Callback = function(v) DS.Visualize = v end })
-DesyncGroup:AddSlider("TPRateSlider", { Text = "设置同步延迟", Min = 1, Max = 100, Default = 60, Rounding = 0, Callback = function(v) DS.TPRate = v end })
-DesyncGroup:AddSlider("XOffsetSlider", { Text = "设置X轴偏移", Min = 1, Max = 20, Default = 8.5, Rounding = 1, Callback = function(v) DS.X = v end })
-DesyncGroup:AddSlider("YOffsetSlider", { Text = "设置Y轴偏移", Min = 1, Max = 20, Default = 3, Rounding = 1, Callback = function(v) DS.Y = v end })
-DesyncGroup:AddSlider("ZOffsetSlider", { Text = "设置Z轴偏移", Min = 1, Max = 20, Default = 8.5, Rounding = 1, Callback = function(v) DS.Z = v end })
+DesyncGroup:AddSlider("TPRateSlider", { Text = "同步延迟", Min = 1, Max = 100, Default = 60, Rounding = 0, Callback = function(v) DS.TPRate = v end })
+DesyncGroup:AddSlider("XOffsetSlider", { Text = "X轴偏移", Min = 1, Max = 20, Default = 8.5, Rounding = 1, Callback = function(v) DS.X = v end })
+DesyncGroup:AddSlider("YOffsetSlider", { Text = "Y轴偏移", Min = 1, Max = 20, Default = 3, Rounding = 1, Callback = function(v) DS.Y = v end })
+DesyncGroup:AddSlider("ZOffsetSlider", { Text = "Z轴偏移", Min = 1, Max = 20, Default = 8.5, Rounding = 1, Callback = function(v) DS.Z = v end })
 
 local MoveGroup = Tabs.Player:AddLeftGroupbox("移动功能")
-MoveGroup:AddToggle("WalkSpeedToggle", { Text = "修改移速", Default = false, Callback = function(v) SpeedState = v end })
-MoveGroup:AddSlider("WalkSpeedValueSlider", { Text = "设置移速大小", Min = 1, Max = 100, Default = 33.5, Rounding = 1, Callback = function(v) SpeedValue = v end })
-MoveGroup:AddToggle("JumpPowerToggle", { Text = "修改跳跃", Default = false, Callback = function(v) JumpState = v end })
-MoveGroup:AddSlider("JumpValueSlider", { Text = "设置跳跃大小", Min = 1, Max = 100, Default = 73, Rounding = 1, Callback = function(v) JumpValue = v end })
-MoveGroup:AddToggle("NoFallToggle", { Text = "无摔落伤害", Default = false, Callback = function(v) NoFallEnabled = v end })
-MoveGroup:AddToggle("FlyToggle", { Text = "飞行", Default = false, Callback = function(v) FLY.Enabled = v; if v then FlyCreateUI(); FlyOn() else FlyOff(); FlyDestroyUI() end end }):AddKeyPicker("FlyKB", { Default = 'P', Mode = 'Toggle', Text = '飞行快捷键' })
-MoveGroup:AddSlider("FlySpeedSlider", { Text = "设置飞行速度", Min = 1, Max = 100, Default = 60, Rounding = 0, Callback = function(v) FLY.Speed = v end })
-MoveGroup:AddToggle("MobileModeToggle", { Text = "手机模式", Default = false, Callback = function(v) FLY.MobileMode = v end })
+MoveGroup:AddToggle("WalkSpeedToggle", { Text = "移动速度调整", Default = false, Callback = function(v) SpeedState = v end })
+MoveGroup:AddSlider("WalkSpeedValueSlider", { Text = "移动速度", Min = 1, Max = 100, Default = 33.5, Rounding = 1, Callback = function(v) SpeedValue = v end })
+MoveGroup:AddToggle("JumpPowerToggle", { Text = "跳跃设置", Default = false, Callback = function(v) JumpState = v end })
+MoveGroup:AddSlider("JumpValueSlider", { Text = "跳跃力度", Min = 1, Max = 100, Default = 73, Rounding = 1, Callback = function(v) JumpValue = v end })
+MoveGroup:AddToggle("NoFallToggle", { Text = "防摔伤", Default = false, Callback = function(v) NoFallEnabled = v end })
+MoveGroup:AddToggle("FlyToggle", { Text = "开启/关闭飞天", Default = false, Callback = function(v) FLY.Enabled = v; if v then FlyCreateUI(); FlyOn() else FlyOff(); FlyDestroyUI() end end }):AddKeyPicker("FlyKB", { Default = 'P', Mode = 'Toggle', Text = '飞行快捷键' })
+MoveGroup:AddSlider("FlySpeedSlider", { Text = "飞行速度", Min = 1, Max = 100, Default = 60, Rounding = 0, Callback = function(v) FLY.Speed = v end })
+MoveGroup:AddToggle("MobileModeToggle", { Text = "手机操作模式", Default = false, Callback = function(v) FLY.MobileMode = v end })
 MoveGroup:AddToggle("InfStaminaToggle", { Text = "无限体力", Default = false, Callback = function(enabled)
   InfStaminaEnabled = enabled
   if InfStaminaConnection then InfStaminaConnection:Disconnect(); InfStaminaConnection = nil end
@@ -2599,14 +2599,14 @@ MoveGroup:AddToggle("InfStaminaToggle", { Text = "无限体力", Default = false
 end })
 
 local ShiftlockGroup = Tabs.Misc:AddLeftGroupbox("视角锁定")
-ShiftlockGroup:AddToggle("AntiShiftlockToggle", { Text = "屏蔽自动锁定视角", Default = false, Callback = function(v) MC.AntiShift = v end })
-ShiftlockGroup:AddSlider("ShiftDelaySlider", { Text = "设置延迟", Min = 0.01, Max = 0.5, Default = 0.05, Rounding = 2, Callback = function(v) MC.ShiftDelay = v end })
+ShiftlockGroup:AddToggle("AntiShiftlockToggle", { Text = "禁用自动锁定视角", Default = false, Callback = function(v) MC.AntiShift = v end })
+ShiftlockGroup:AddSlider("ShiftDelaySlider", { Text = "延迟设置", Min = 0.01, Max = 0.5, Default = 0.05, Rounding = 2, Callback = function(v) MC.ShiftDelay = v end })
 
 local FarmGroup = Tabs.Misc:AddRightGroupbox("自动农场")
 FarmGroup:AddToggle("AutoPickupToggle", { Text = "自动捡钱", Default = false, Callback = function(v) SC.APM_Enabled = v; if v then StartAutoPickUpMoney() end end })
 FarmGroup:AddToggle("AutoUnlockToggle", { Text = "自动解锁保险箱", Default = false, Callback = function(v) SC.AUS_Enabled = v; if v then StartAutoUnlockSafe() end end })
 
-FarmGroup:AddButton({ Text = "加载自动农场UI", Func = function()
+FarmGroup:AddButton({ Text = "打开自动农场界面", Func = function()
 if SC.FarmLoaded then return end
 SC.FarmLoaded = true
 
@@ -3746,8 +3746,8 @@ local function startBorderAnimation(window)
 end
 
 Window = WindUI:CreateWindow({
-    Title = gradient("犯罪 | 自动农场", Color3.fromHex("#00FFAA"), Color3.fromHex("#00FFFF")), 
-    Author = gradient("Rb脚本中心", Color3.fromHex("#00FFAA"), Color3.fromHex("#00AAFF")),
+    Title = gradient("YDCHUB | 自动农场", Color3.fromHex("#00FFAA"), Color3.fromHex("#00FFFF")), 
+    Author = gradient("YDCHUB", Color3.fromHex("#00FFAA"), Color3.fromHex("#00AAFF")),
     IconThemed = true,
     Folder = "AutoFarm",
     Transparent = true,
@@ -3765,7 +3765,7 @@ Window = WindUI:CreateWindow({
 })
 
 Window:EditOpenButton({
-    Title = "Rb脚本中心 | 犯罪",
+    Title = "YDCHUB | 犯罪",
     CornerRadius = UDim.new(0,2),
     StrokeThickness = 0.5
 })
@@ -3802,8 +3802,8 @@ Window:OnClose(function()
 end)
 
 local Tabs = {
-    Main = Window:Tab({ Title = "主要功能", Icon = "house" }),
-    Stats = Window:Tab({ Title = "状态信息", Icon = "info"}),
+    Main = Window:Tab({ Title = "核心功能", Icon = "house" }),
+    Stats = Window:Tab({ Title = "运行状态", Icon = "info"}),
     Visuals = Window:Tab({ Title = "视觉功能", Icon = "eye" })
 }    
 
@@ -3832,7 +3832,7 @@ Tabs.Main:Toggle({
 })
 
 Tabs.Main:Toggle({
-    Title = "自动拾取金钱",
+    Title = "自动捡钱",
     Value = true,
     Callback = function(ba1)
         if ba1 then
@@ -3965,25 +3965,25 @@ task.spawn(aw1)
 end })
 
 local SmoothCamGroup = Tabs.Misc:AddLeftGroupbox("平滑相机")
-SmoothCamGroup:AddToggle("SmoothCamToggle", { Text = "平滑视角", Default = false, Callback = MC.SetSmoothCam })
-SmoothCamGroup:AddSlider("LerpSpeedSlider", { Text = "设置相机速度", Min = 1, Max = 10, Default = 6, Rounding = 0, Callback = function(v) MC.LerpSpeed = v end })
+SmoothCamGroup:AddToggle("SmoothCamToggle", { Text = "平滑镜头", Default = false, Callback = MC.SetSmoothCam })
+SmoothCamGroup:AddSlider("LerpSpeedSlider", { Text = "相机移动速度", Min = 1, Max = 10, Default = 6, Rounding = 0, Callback = function(v) MC.LerpSpeed = v end })
 
 local TargetGroupPage = Tabs.Target:AddLeftGroupbox("黑名单列表")
-TargetGroupPage:AddDropdown('BlacklistDrop', { Text = "搜索黑名单目标", Items = GetAllPlayerNames(), Multi = true, Callback = function(v)
+TargetGroupPage:AddDropdown('BlacklistDrop', { Text = "查找黑名单玩家", Items = GetAllPlayerNames(), Multi = true, Callback = function(v)
 TargetList = {}
 for key, val in pairs(v) do if val then table.insert(TargetList, key) end end
 if espSets.enabled and espSets.targetOnly then refreshAllESP() end
 end })
-TargetGroupPage:AddButton({ Text = "清空黑名单列表", Func = function() TargetList = {}; Options.BlacklistDrop:SetValues({}); Library:Notify("已清空所有黑名单目标", 2); if espSets.enabled and espSets.targetOnly then refreshAllESP() end end })
+TargetGroupPage:AddButton({ Text = "清空黑名单", Func = function() TargetList = {}; Options.BlacklistDrop:SetValues({}); Library:Notify("已清空所有黑名单目标", 2); if espSets.enabled and espSets.targetOnly then refreshAllESP() end end })
 
 local WhitelistGroup = Tabs.Target:AddRightGroupbox("白名单列表")
-WhitelistGroup:AddDropdown('WhitelistDrop', { Text = "搜索白名单目标", Items = GetAllPlayerNames(), Multi = true, Callback = function(v)
+WhitelistGroup:AddDropdown('WhitelistDrop', { Text = "查找白名单玩家", Items = GetAllPlayerNames(), Multi = true, Callback = function(v)
 WhiteList = {}
 for key, val in pairs(v) do if val then table.insert(WhiteList, key) end end
 end })
-WhitelistGroup:AddButton({ Text = "清空白名单列表", Func = function() WhiteList = {}; Options.WhitelistDrop:SetValues({}); Library:Notify("已清空所有白名单目标", 2) end })
+WhitelistGroup:AddButton({ Text = "清空白名单", Func = function() WhiteList = {}; Options.WhitelistDrop:SetValues({}); Library:Notify("已清空所有白名单目标", 2) end })
 
-TargetGroupPage:AddButton({ Text = "刷新玩家列表", Func = function()
+TargetGroupPage:AddButton({ Text = "刷新玩家名单", Func = function()
 local names = GetAllPlayerNames()
 Options.BlacklistDrop:SetValues(names)
 Options.WhitelistDrop:SetValues(names)
@@ -3991,12 +3991,12 @@ Library:Notify("已刷新，共 " .. #names .. " 名玩家", 2)
 end })
 
 local UIMenuGroup = Tabs.UISettings:AddLeftGroupbox("界面设置")
-UIMenuGroup:AddToggle("KeybindMenuOpen", { Text = "快捷键菜单", Default = Library.KeybindFrame.Visible, Callback = function(value) Library.KeybindFrame.Visible = value end })
-UIMenuGroup:AddToggle("ShowCustomCursor", { Text = "自定义光标", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end })
-UIMenuGroup:AddDropdown("NotificationSide", { Values = { "Left", "Right" }, Default = "Right", Text = "通知位置", Callback = function(Value) Library:SetNotifySide(Value) end })
-UIMenuGroup:AddDropdown("DPIDropdown", { Values = { "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%" }, Default = "100%", Text = "UI 缩放", Callback = function(Value) local DPI = tonumber((Value:gsub("%%", ""))); Library:SetDPIScale(DPI) end })
+UIMenuGroup:AddToggle("KeybindMenuOpen", { Text = "快捷键设置", Default = Library.KeybindFrame.Visible, Callback = function(value) Library.KeybindFrame.Visible = value end })
+UIMenuGroup:AddToggle("ShowCustomCursor", { Text = "光标设置", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end })
+UIMenuGroup:AddDropdown("NotificationSide", { Values = { "Left", "Right" }, Default = "Right", Text = "通知显示位置", Callback = function(Value) Library:SetNotifySide(Value) end })
+UIMenuGroup:AddDropdown("DPIDropdown", { Values = { "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%" }, Default = "100%", Text = "界面缩放", Callback = function(Value) local DPI = tonumber((Value:gsub("%%", ""))); Library:SetDPIScale(DPI) end })
 UIMenuGroup:AddDivider()
-UIMenuGroup:AddLabel("菜单快捷键"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "菜单快捷键" })
+UIMenuGroup:AddLabel("菜单快捷键"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "菜单开启快捷键" })
 UIMenuGroup:AddButton({ Text = "卸载界面", Func = function()
   MC.SetSmoothCam(false)
   WV.LightingModeEnabled = false
