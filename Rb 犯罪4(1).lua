@@ -751,7 +751,7 @@ local function StartAutoPickUpMoney()
       local humanoid = character and character:FindFirstChildOfClass("Humanoid")
       local filter = Workspace:FindFirstChild("Filter")
       local folder = filter and filter:FindFirstChild("SpawnedBread")
-      local event = RepStorage.Events:FindFirstChild("CZDPZUS")
+      local event = RepStorage:FindFirstChild("CZDPZUS", true)
       if not root or not humanoid or humanoid.Health <= 0 or not folder or not event or Pickup.Busy then continue end
       local candidate, distance = nil, 6
       for _, item in ipairs(folder:GetChildren()) do
