@@ -4238,7 +4238,7 @@ shortcutPopupLayout.Padding = UDim.new(0, 3)
 shortcutPopupLayout.SortOrder = Enum.SortOrder.LayoutOrder
 shortcutPopupLayout.Parent = shortcutPopup
 
-local function initializeShortcutControls()
+(function()
 local shortcutActions = {
     ["隐身"] = {option = "InvisibleToggle"},
     ["飞天"] = {option = "FlyToggle"},
@@ -4405,9 +4405,7 @@ task.spawn(function()
         task.wait(0.2)
     end
 end)
-end
-
-initializeShortcutControls()
+end)()
 
 
 Players.PlayerAdded:Connect(function(p)
