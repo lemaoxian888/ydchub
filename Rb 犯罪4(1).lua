@@ -2458,13 +2458,6 @@ TracerGroup:AddSlider("TracerSizeSlider", { Text = "范围大小", Min = 0.1, Ma
 local HitLogGroup = Tabs.Visuals:AddLeftGroupbox("命中日志")
 HitLogGroup:AddToggle("HitLogToggle", { Text = "命中记录", Default = false, Callback = function(v) HitLogEnabled = v; if HitLog.Gui then HitLog.Gui.Enabled = v end end })
 
-local AmbienceGroup = Tabs.Visuals:AddRightGroupbox("氛围功能")
-AmbienceGroup:AddToggle("AmbienceToggle", { Text = "环境氛围", Default = false, Callback = function(v)
-AMB.Enabled = v; AMB_Dirty = true; if not v then local cc = Camera:FindFirstChild("CATColorCorr"); if cc then cc.Enabled = false end end
-end }):AddColorPicker('AmbColor', { Default = AMB.Color, Title = "雾效颜色", Callback = function(c) AMB.Color = c; AMB_Dirty = true end })
-AmbienceGroup:AddSlider("FogDensitySlider", { Text = "雾效密度", Min = 0, Max = 1, Default = 0.45, Rounding = 2, Callback = function(v) AMB.Density = v; AMB_Dirty = true end })
-AmbienceGroup:AddSlider("BrightnessSlider", { Text = "环境亮度", Min = -1, Max = 1, Default = 0.15, Rounding = 2, Callback = function(v) AMB.Brightness = v end })
-
 local ESPGroup = Tabs.Visuals:AddLeftGroupbox("透视功能")
 ESPGroup:AddToggle("NametagToggle", { Text = "显示名字", Default = false, Callback = function(v) NametagEnabled = v; if not v then for _, p in pairs(Players:GetPlayers()) do local t = p.Character and p.Character:FindFirstChild("CAT_NameTag"); if t then t.Enabled = false end end end end })
 ESPGroup:AddToggle("DistanceToggle", { Text = "显示距离", Default = false, Callback = function(v) DistanceEnabled = v end })
