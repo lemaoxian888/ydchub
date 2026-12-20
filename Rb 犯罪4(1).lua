@@ -89,14 +89,25 @@ if not GN_S or not ZF_H then
   error("游戏事件未找到：请确认已进入正确的犯罪游戏服务器，且 GNX_S / ZFKLF__H 已加载。")
 end
 
-local repo = 'https://raw.githubusercontent.com/deividcomsono/Obsidian/main/'
-local Library = loadstring(game:HttpGet(repo .. 'Library.lua'))()
-local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))()
-local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
-local Options = Library.Options
-local Toggles = Library.Toggles
-Library.ShowToggleFrameInKeybinds = false
-Library.ShowCustomCursor = false
+local windSource = game:HttpGet("https://raw.githubusercontent.com/LumiereSeren/UI/refs/heads/main/cyyWind.lua")
+local function patchWindSource(source, oldText, newText)
+    local first, last = string.find(source, oldText, 1, true)
+    if not first then return source end
+    return string.sub(source, 1, first - 1) .. newText .. string.sub(source, last + 1)
+end
+windSource = patchWindSource(windSource, 'Position=UDim2.new(1,-29,0,56)', 'Position=UDim2.new(0,12,0,12)')
+local function patchWindPattern(source, pattern, replacement)
+    return (string.gsub(source, pattern, replacement, 1))
+end
+windSource = patchWindPattern(windSource, 'HorizontalAlignment="Center",%s*SortOrder="LayoutOrder",%s*VerticalAlignment="Bottom",%s*Padding=UDim.new%(0,8%)', 'HorizontalAlignment="Center",SortOrder="LayoutOrder",VerticalAlignment="Top",Padding=UDim.new(0,8)')
+windSource = patchWindPattern(windSource, 'Size=UDim2.new%(0,0,1,0%),%s*BackgroundTransparency=%.95', 'Position=UDim2.new(0,0,1,-3),Size=UDim2.new(0,0,0,3),BackgroundTransparency=.05')
+windSource = patchWindPattern(windSource, 'e%(m,h.Duration,{Size=UDim2.new%(1,0,1,0%)%s*}', 'e(m,h.Duration,{Size=UDim2.new(1,0,0,3)}')
+local WindUI = loadstring(windSource)()
+if not WindUI then error("WindUI 加载失败") end
+local Options = {}
+local Toggles = {}
+local Library = {}
+function Library:Notify(...) pcall(function() if WindUI.Notify then WindUI:Notify(...) end end) end
 
 local DoTweak_fn = nil
 local DT_ScanNext = 0
@@ -2362,20 +2373,140 @@ DoRagebot()
 end)
 
 end
-local Window = Library:CreateWindow({
-  Title = 'YDCHUB | 犯罪',
-  Center = true,
-  AutoShow = true,
-  Resizable = false,
-  MenuFadeTime = 0
+local Window = WindUI:CreateWindow({
+    Title = "YDCHUB | 犯罪",
+    Author = "YDCHUB",
+    Folder = "YDCHUB",
+    Size = UDim2.fromOffset(520, 390),
+    Transparent = true,
+    Theme = "Dark",
+    User = {Enabled = false, Callback = function() end, Anonymous = false},
+    SideBarWidth = 132,
+    ScrollBarEnabled = true,
+    Background = nil,
+    Radius = 0,
 })
 
+local function MakeTabAdapter(tab)
+    local adapter = {}
+    function adapter:AddLeftGroupbox() return self end
+    function adapter:AddRightGroupbox() return self end
+    function adapter:AddToggle(id, cfg)
+        local state = {Value = cfg.Default == true}
+        local control
+        control = tab:Toggle({
+            Title = cfg.Text or id,
+            Default = cfg.Default == true,
+            Callback = function(v)
+                state.Value = v == true
+                if cfg.Callback then cfg.Callback(v) end
+            end
+        })
+        function state:SetValue(v)
+            self.Value = v == true
+            local applied = false
+            if control then
+                for _, method in ipairs({"SetValue", "Set"}) do
+                    if type(control[method]) == "function" then
+                        local ok = pcall(control[method], control, v)
+                        if ok then applied = true break end
+                    end
+                end
+            end
+            if not applied and cfg.Callback then cfg.Callback(v) end
+        end
+        function state:AddColorPicker(name, colorCfg)
+            pcall(function()
+                tab:Colorpicker({
+                    Title = colorCfg.Title or name,
+                    Default = colorCfg.Default,
+                    Callback = colorCfg.Callback
+                })
+            end)
+            return self
+        end
+        function state:AddKeyPicker(_, keyCfg)
+            local keyName = keyCfg and keyCfg.Default or "RightShift"
+            local keyCode = Enum.KeyCode[keyName] or Enum.KeyCode.RightShift
+            UIS.InputBegan:Connect(function(input, processed)
+                if processed or input.KeyCode ~= keyCode then return end
+                if Window and Window.Toggle then pcall(function() Window:Toggle() end) end
+            end)
+            return self
+        end
+        Options[id] = state
+        return state
+    end
+    function adapter:AddSlider(id, cfg)
+        local state = {Value = cfg.Default}
+        tab:Slider({
+            Title = cfg.Text or id,
+            Value = {Min = cfg.Min, Max = cfg.Max, Default = cfg.Default},
+            Step = cfg.Rounding and (10 ^ -cfg.Rounding) or nil,
+            Callback = function(v)
+                state.Value = v
+                if cfg.Callback then cfg.Callback(v) end
+            end
+        })
+        Options[id] = state
+        return state
+    end
+    function adapter:AddDropdown(id, cfg)
+        local values = cfg.Values or {}
+        local defaultValue = cfg.Default
+        if type(defaultValue) == "number" then defaultValue = values[defaultValue] end
+        if defaultValue == nil then defaultValue = values[1] end
+        local state = {Value = defaultValue, Values = values}
+        local control = tab:Dropdown({
+            Title = cfg.Text or id,
+            Values = values,
+            Value = defaultValue,
+            Multi = cfg.Multi == true,
+            AllowNone = cfg.AllowNone == true,
+            Callback = function(v)
+                state.Value = v
+                if cfg.Callback then
+                    if cfg.Multi then
+                        local selected = {}
+                        if type(v) == "table" then
+                            for k, item in pairs(v) do
+                                if type(k) == "number" then selected[item] = true
+                                elseif item then selected[k] = true end
+                            end
+                        end
+                        cfg.Callback(selected)
+                    else
+                        cfg.Callback(v)
+                    end
+                end
+            end
+        })
+        function state:SetValues(newValues)
+            self.Values = newValues
+            if control then
+                for _, method in ipairs({"SetValues", "Refresh", "SetOptions"}) do
+                    if type(control[method]) == "function" then
+                        pcall(control[method], control, newValues)
+                        break
+                    end
+                end
+            end
+        end
+        Options[id] = state
+        return state
+    end
+    function adapter:AddButton(cfg)
+        return tab:Button({Title = cfg.Text or "按钮", Callback = cfg.Func})
+    end
+    return adapter
+end
+
 local Tabs = {
-Rage = Window:AddTab('核心功能'),
-Silent = Window:AddTab('精准瞄准'),
-Visuals = Window:AddTab('透视信息'),
-Player = Window:AddTab('角色设置'),
-Misc = Window:AddTab('金钱功能')
+    Rage = MakeTabAdapter(Window:Tab({Title = "核心功能"})),
+    Silent = MakeTabAdapter(Window:Tab({Title = "精准瞄准"})),
+    Visuals = MakeTabAdapter(Window:Tab({Title = "透视信息"})),
+    Player = MakeTabAdapter(Window:Tab({Title = "角色设置"})),
+    Misc = MakeTabAdapter(Window:Tab({Title = "金钱功能"}))
 }
 Tabs.Camlock = Tabs.Silent
 Tabs.Antis = Tabs.Rage
@@ -3606,7 +3737,7 @@ local function aw1()
     end
 end
 
-local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/KingScriptAE/No-sirve-nada./refs/heads/main/main.lua"))()
+
 local FLOW_SPEED = 5.5
 local BORDER_THICKNESS = 1.7
 local FIXED_FONT = Enum.Font.SourceSansBold
@@ -4262,12 +4393,12 @@ if p.Character then
 end
 end)
 
-ThemeManager:SetLibrary(Library)
-SaveManager:SetLibrary(Library)
-SaveManager:IgnoreThemeSettings()
-SaveManager:SetIgnoreIndexes({ "MenuKeybind" })
-ThemeManager:SetFolder("MyScriptHub")
-SaveManager:SetFolder("MyScriptHub/CatGG")
-SaveManager:SetSubFolder("specific-place")
-SaveManager:LoadAutoloadConfig()
-Library.ToggleKeybind = Options.MenuKeybind
+
+
+
+
+
+
+
+
+
