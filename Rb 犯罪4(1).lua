@@ -69,9 +69,25 @@ function ClientAPI.Config(tool)
   return ClientAPI.GetConfig(tool, true)
 end
 
-local GN_S = RepStorage.Events.GNX_S
-local ZF_H = RepStorage.Events.ZFKLF__H
-local GN_R = RepStorage.Events.GNX_R
+local function FindGameRemote(name, timeout)
+  local deadline = os.clock() + (timeout or 10)
+  repeat
+    local remote = RepStorage:FindFirstChild(name, true)
+    if remote then
+      return remote
+    end
+    task.wait(0.25)
+  until os.clock() >= deadline
+  return nil
+end
+
+local GN_S = FindGameRemote("GNX_S", 10)
+local ZF_H = FindGameRemote("ZFKLF__H", 10)
+local GN_R = FindGameRemote("GNX_R", 10)
+
+if not GN_S or not ZF_H then
+  error("游戏事件未找到：请确认已进入正确的犯罪游戏服务器，且 GNX_S / ZFKLF__H 已加载。")
+end
 
 local repo = 'https://raw.githubusercontent.com/deividcomsono/Obsidian/main/'
 local Library = loadstring(game:HttpGet(repo .. 'Library.lua'))()
