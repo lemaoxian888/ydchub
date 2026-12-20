@@ -79,7 +79,7 @@ local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))
 local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
 local Options = Library.Options
 local Toggles = Library.Toggles
-Library.ShowToggleFrameInKeybinds = true
+Library.ShowToggleFrameInKeybinds = false
 Library.ShowCustomCursor = true
 Library.NotifySide = "Right"
 
@@ -2349,13 +2349,9 @@ end)
 end
 local Window = Library:CreateWindow({
   Title = 'YDCHUB | 犯罪',
-  Footer = "付费版 v2 | Yungengxin",
-  Icon = 124789743999677,
   Center = true,
   AutoShow = true,
   Resizable = true,
-  ShowCustomCursor = true,
-  NotifySide = "Right",
   MenuFadeTime = 0
 })
 
@@ -2373,7 +2369,7 @@ UISettings = Window:AddTab('界面设置', 'settings')
 }
 
 local RageGroup = Tabs.Rage:AddLeftGroupbox("狂暴设置")
-RageGroup:AddToggle("RagebotToggle", { Text = "狂暴bot", Default = false, Callback = function(v) RB_State = v end }):AddKeyPicker("RagebotKB", { Default = 'None', Mode = 'Toggle', Text = '狂暴bot' })
+RageGroup:AddToggle("RagebotToggle", { Text = "狂暴bot", Default = false, Callback = function(v) RB_State = v end }):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "菜单快捷键" })
 RageGroup:AddToggle("RapidFireToggle", { Text = "快速射击", Default = false, Callback = function(v) RF_State = v end })
 RageGroup:AddToggle("AutoReloadToggle", { Text = "自动换弹", Default = false, Callback = function(v)
 AutoReload = v; if v then AutoReloadSetup() else clearReloadConnections() end
@@ -2395,7 +2391,7 @@ local MeleeGroup = Tabs.Rage:AddRightGroupbox("近战功能")
 MeleeGroup:AddToggle("MeleeAuraToggle", { Text = "近战光环", Default = false, Callback = function(v) MA.Enabled = v
   if v then StartMeleeLoop()
   end
-end }):AddKeyPicker("MeleeAuraKB", { Default = 'None', Mode = 'Toggle', Text = '近战光环' })
+end })
 MeleeGroup:AddToggle("MeleeTargetOnlyToggle", { Text = "单目标攻击", Default = false, Callback = function(v) MA.TargetOnly = v end })
 MeleeGroup:AddToggle("MeleeDownCheckToggle", { Text = "下蹲检测", Default = false, Callback = function(v) MA.DownCheck = v end })
 MeleeGroup:AddToggle("MeleeShowAnimToggle", { Text = "显示动画", Default = true, Callback = function(v) MA.ShowAnim = v end })
@@ -2403,7 +2399,7 @@ MeleeGroup:AddSlider("MeleeDistanceSlider", { Text = "攻击光环范围", Min =
 MeleeGroup:AddDropdown("MeleePartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 1, Text = "攻击部位", Callback = function(v) MA.TargetPart = v end })
 
 local SilentGroup = Tabs.Silent:AddLeftGroupbox("子追设置")
-SilentGroup:AddToggle("SilentToggle", { Text = "启用子追", Default = false, Callback = function(v) SA.Enabled = v end }):AddKeyPicker("SilentKB", { Default = 'None', Mode = 'Toggle', Text = '启用子追' })
+SilentGroup:AddToggle("SilentToggle", { Text = "启用子追", Default = false, Callback = function(v) SA.Enabled = v end })
 SilentGroup:AddDropdown("SilentPartDropdown", { Values = {"Random", "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}, Default = 2, Text = "目标部位", Callback = function(v)
 if v == "Random" then SA.IsRandom = true; SA.RandomIdx = 1; SA.RandomTimer = 0; SA.TargetPart = SA.RandomParts[1]
 else SA.IsRandom = false; SA.TargetPart = v end
@@ -2420,7 +2416,7 @@ FOVGroup:AddToggle("FOVSpinToggle", { Text = "旋转", Default = false, Callback
 FOVGroup:AddSlider("FOVSpinSpeedSlider", { Text = "旋转速度", Min = 0, Max = 500, Default = 50, Rounding = 0, Callback = function(v) SA.FOV_SpinSpeed = v end })
 
 local CamlockGroup = Tabs.Camlock:AddLeftGroupbox("自瞄设置")
-CamlockGroup:AddToggle("CamlockToggle", { Text = "开启/关闭自瞄", Default = false, Callback = function(v) CL.Enabled = v end }):AddKeyPicker("CamlockKB", { Default = 'None', Mode = 'Toggle', Text = '开启/关闭自瞄' })
+CamlockGroup:AddToggle("CamlockToggle", { Text = "开启/关闭自瞄", Default = false, Callback = function(v) CL.Enabled = v end })
 CamlockGroup:AddToggle("TargetOnlyToggle", { Text = "单目标瞄准", Default = false, Callback = function(v) CL.TargetOnly = v end })
 CamlockGroup:AddToggle("AutoPredictionToggle", { Text = "预判自瞄", Default = false, Callback = function(v) CL.AutoPrediction = v end })
 CamlockGroup:AddToggle("DownCheckCamToggle", { Text = "下蹲检测", Default = false, Callback = function(v) CL.DownCheck = v end })
@@ -2575,7 +2571,7 @@ MoveGroup:AddSlider("WalkSpeedValueSlider", { Text = "移动速度", Min = 1, Ma
 MoveGroup:AddToggle("JumpPowerToggle", { Text = "跳跃设置", Default = false, Callback = function(v) JumpState = v end })
 MoveGroup:AddSlider("JumpValueSlider", { Text = "跳跃力度", Min = 1, Max = 100, Default = 73, Rounding = 1, Callback = function(v) JumpValue = v end })
 MoveGroup:AddToggle("NoFallToggle", { Text = "防摔伤", Default = false, Callback = function(v) NoFallEnabled = v end })
-MoveGroup:AddToggle("FlyToggle", { Text = "开启/关闭飞天", Default = false, Callback = function(v) FLY.Enabled = v; if v then FlyCreateUI(); FlyOn() else FlyOff(); FlyDestroyUI() end end }):AddKeyPicker("FlyKB", { Default = 'P', Mode = 'Toggle', Text = '飞行快捷键' })
+MoveGroup:AddToggle("FlyToggle", { Text = "开启/关闭飞天", Default = false, Callback = function(v) FLY.Enabled = v; if v then FlyCreateUI(); FlyOn() else FlyOff(); FlyDestroyUI() end end })
 MoveGroup:AddSlider("FlySpeedSlider", { Text = "飞行速度", Min = 1, Max = 100, Default = 60, Rounding = 0, Callback = function(v) FLY.Speed = v end })
 MoveGroup:AddToggle("MobileModeToggle", { Text = "手机操作模式", Default = false, Callback = function(v) FLY.MobileMode = v end })
 MoveGroup:AddToggle("InfStaminaToggle", { Text = "无限体力", Default = false, Callback = function(enabled)
@@ -3964,10 +3960,6 @@ task.spawn(aw1)
 
 end })
 
-local SmoothCamGroup = Tabs.Misc:AddLeftGroupbox("平滑相机")
-SmoothCamGroup:AddToggle("SmoothCamToggle", { Text = "平滑镜头", Default = false, Callback = MC.SetSmoothCam })
-SmoothCamGroup:AddSlider("LerpSpeedSlider", { Text = "相机移动速度", Min = 1, Max = 10, Default = 6, Rounding = 0, Callback = function(v) MC.LerpSpeed = v end })
-
 local TargetGroupPage = Tabs.Target:AddLeftGroupbox("黑名单列表")
 TargetGroupPage:AddDropdown('BlacklistDrop', { Text = "查找黑名单玩家", Items = GetAllPlayerNames(), Multi = true, Callback = function(v)
 TargetList = {}
@@ -3991,12 +3983,6 @@ Library:Notify("已刷新，共 " .. #names .. " 名玩家", 2)
 end })
 
 local UIMenuGroup = Tabs.UISettings:AddLeftGroupbox("界面设置")
-UIMenuGroup:AddToggle("KeybindMenuOpen", { Text = "快捷键设置", Default = Library.KeybindFrame.Visible, Callback = function(value) Library.KeybindFrame.Visible = value end })
-UIMenuGroup:AddToggle("ShowCustomCursor", { Text = "光标设置", Default = true, Callback = function(Value) Library.ShowCustomCursor = Value end })
-UIMenuGroup:AddDropdown("NotificationSide", { Values = { "Left", "Right" }, Default = "Right", Text = "通知显示位置", Callback = function(Value) Library:SetNotifySide(Value) end })
-UIMenuGroup:AddDropdown("DPIDropdown", { Values = { "25%", "50%", "75%", "100%", "125%", "150%", "175%", "200%" }, Default = "100%", Text = "界面缩放", Callback = function(Value) local DPI = tonumber((Value:gsub("%%", ""))); Library:SetDPIScale(DPI) end })
-UIMenuGroup:AddDivider()
-UIMenuGroup:AddLabel("菜单快捷键"):AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "菜单开启快捷键" })
 UIMenuGroup:AddButton({ Text = "卸载界面", Func = function()
   MC.SetSmoothCam(false)
   WV.LightingModeEnabled = false
@@ -4011,6 +3997,288 @@ UIMenuGroup:AddButton({ Text = "卸载界面", Func = function()
   if InfStaminaConnection then InfStaminaConnection:Disconnect(); InfStaminaConnection = nil end
   Library:Unload()
 end })
+
+
+local shortcutGui = Instance.new("ScreenGui")
+shortcutGui.Name = ""
+shortcutGui.ResetOnSpawn = false
+shortcutGui.DisplayOrder = 1001
+shortcutGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local shortcutParent = CoreGui
+pcall(function()
+    if type(gethui) == "function" then
+        local hui = gethui()
+        if hui then shortcutParent = hui end
+    end
+end)
+shortcutGui.Parent = shortcutParent
+
+local shortcutPanel = Instance.new("Frame")
+shortcutPanel.Name = "RightShortcuts"
+shortcutPanel.Size = UDim2.fromOffset(126, 0)
+shortcutPanel.AutomaticSize = Enum.AutomaticSize.Y
+shortcutPanel.Position = UDim2.new(1, -14, 0, 115)
+shortcutPanel.AnchorPoint = Vector2.new(1, 0)
+shortcutPanel.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+shortcutPanel.BackgroundTransparency = 0.34
+shortcutPanel.BorderSizePixel = 0
+shortcutPanel.Active = true
+shortcutPanel.Parent = shortcutGui
+
+local shortcutStroke = Instance.new("UIStroke")
+shortcutStroke.Color = Color3.fromRGB(145, 153, 163)
+shortcutStroke.Transparency = 0.38
+shortcutStroke.Thickness = 1
+shortcutStroke.Parent = shortcutPanel
+
+local shortcutPadding = Instance.new("UIPadding")
+shortcutPadding.PaddingTop = UDim.new(0, 6)
+shortcutPadding.PaddingBottom = UDim.new(0, 7)
+shortcutPadding.PaddingLeft = UDim.new(0, 6)
+shortcutPadding.PaddingRight = UDim.new(0, 6)
+shortcutPadding.Parent = shortcutPanel
+
+local shortcutLayout = Instance.new("UIListLayout")
+shortcutLayout.Padding = UDim.new(0, 5)
+shortcutLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+shortcutLayout.SortOrder = Enum.SortOrder.LayoutOrder
+shortcutLayout.Parent = shortcutPanel
+
+local shortcutHeader = Instance.new("Frame")
+shortcutHeader.Name = "DragHeader"
+shortcutHeader.Size = UDim2.new(1, 0, 0, 28)
+shortcutHeader.BackgroundTransparency = 1
+shortcutHeader.LayoutOrder = 0
+shortcutHeader.Parent = shortcutPanel
+
+local shortcutTitle = Instance.new("TextLabel")
+shortcutTitle.Size = UDim2.new(1, -88, 1, 0)
+shortcutTitle.BackgroundTransparency = 1
+shortcutTitle.Font = Enum.Font.GothamSemibold
+shortcutTitle.Text = "快捷方式"
+shortcutTitle.TextColor3 = Color3.fromRGB(238, 241, 245)
+shortcutTitle.TextSize = 11
+shortcutTitle.TextXAlignment = Enum.TextXAlignment.Left
+shortcutTitle.Active = true
+shortcutTitle.Parent = shortcutHeader
+
+local function makeShortcutHeaderButton(name, label, xOffset, width)
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Size = UDim2.fromOffset(width, 23)
+    button.Position = UDim2.new(1, xOffset, 0, 2)
+    button.BackgroundColor3 = Color3.fromRGB(50, 56, 64)
+    button.BackgroundTransparency = 0.28
+    button.BorderSizePixel = 0
+    button.Font = Enum.Font.GothamMedium
+    button.Text = label
+    button.TextColor3 = Color3.fromRGB(235, 238, 242)
+    button.TextSize = 10
+    button.Parent = shortcutHeader
+    return button
+end
+
+local shortcutEditButton = makeShortcutHeaderButton("EditShortcuts", "编辑", -82, 38)
+local shortcutLockButton = makeShortcutHeaderButton("LockShortcuts", "锁定", -40, 38)
+local shortcutButtons = {}
+local shortcutSlots = {"隐身", "飞天", "自动捡钱", "狂暴bot"}
+local shortcutLocked = false
+local shortcutEditing = false
+local shortcutEditingSlot = nil
+
+local shortcutPopup = Instance.new("Frame")
+shortcutPopup.Name = "ShortcutPicker"
+shortcutPopup.Size = UDim2.fromOffset(148, 0)
+shortcutPopup.AutomaticSize = Enum.AutomaticSize.Y
+shortcutPopup.BackgroundColor3 = Color3.fromRGB(12, 14, 17)
+shortcutPopup.BackgroundTransparency = 0.2
+shortcutPopup.BorderSizePixel = 0
+shortcutPopup.Visible = false
+shortcutPopup.ZIndex = 20
+shortcutPopup.Parent = shortcutGui
+
+local shortcutPopupStroke = Instance.new("UIStroke")
+shortcutPopupStroke.Color = Color3.fromRGB(145, 153, 163)
+shortcutPopupStroke.Transparency = 0.35
+shortcutPopupStroke.Parent = shortcutPopup
+
+local shortcutPopupPadding = Instance.new("UIPadding")
+shortcutPopupPadding.PaddingTop = UDim.new(0, 5)
+shortcutPopupPadding.PaddingBottom = UDim.new(0, 5)
+shortcutPopupPadding.PaddingLeft = UDim.new(0, 5)
+shortcutPopupPadding.PaddingRight = UDim.new(0, 5)
+shortcutPopupPadding.Parent = shortcutPopup
+
+local shortcutPopupLayout = Instance.new("UIListLayout")
+shortcutPopupLayout.Padding = UDim.new(0, 3)
+shortcutPopupLayout.SortOrder = Enum.SortOrder.LayoutOrder
+shortcutPopupLayout.Parent = shortcutPopup
+
+local shortcutActions = {
+    ["隐身"] = {option = "InvisibleToggle"},
+    ["飞天"] = {option = "FlyToggle"},
+    ["自动捡钱"] = {option = "AutoPickupToggle"},
+    ["狂暴bot"] = {option = "RagebotToggle"},
+    ["近战光环"] = {option = "MeleeAuraToggle"},
+    ["启用子追"] = {option = "SilentToggle"},
+    ["开启/关闭自瞄"] = {option = "CamlockToggle"},
+    ["快速射击"] = {option = "RapidFireToggle"},
+    ["自动换弹"] = {option = "AutoReloadToggle"},
+    ["防摔伤"] = {option = "NoFallToggle"},
+    ["无限体力"] = {option = "InfStaminaToggle"}
+}
+
+local function refreshShortcuts()
+    for index, button in ipairs(shortcutButtons) do
+        local actionName = shortcutSlots[index]
+        local action = shortcutActions[actionName]
+        local option = action and Options[action.option]
+        if option then
+            local enabled = option.Value == true
+            button.Text = actionName .. (enabled and "  ·  开" or "  ·  关")
+            button.BackgroundColor3 = enabled and Color3.fromRGB(66, 77, 88) or Color3.fromRGB(38, 43, 50)
+        else
+            button.Text = actionName or "未设置"
+        end
+    end
+end
+
+local function closeShortcutPicker()
+    shortcutPopup.Visible = false
+    shortcutEditingSlot = nil
+end
+
+local function openShortcutPicker(slotIndex)
+    shortcutEditingSlot = slotIndex
+    local position = shortcutPanel.AbsolutePosition
+    local viewport = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+    shortcutPopup.Position = UDim2.fromOffset(
+        math.max(8, math.min(position.X - 154, viewport.X - 156)),
+        math.max(8, math.min(position.Y + 30, viewport.Y - 260))
+    )
+    shortcutPopup.Visible = true
+end
+
+local shortcutActionNames = {
+    "隐身", "飞天", "自动捡钱", "狂暴bot", "近战光环",
+    "启用子追", "开启/关闭自瞄", "快速射击", "自动换弹",
+    "防摔伤", "无限体力"
+}
+
+for index, actionName in ipairs(shortcutActionNames) do
+    local optionButton = Instance.new("TextButton")
+    optionButton.Name = "Action_" .. tostring(index)
+    optionButton.Size = UDim2.new(1, 0, 0, 27)
+    optionButton.BackgroundColor3 = Color3.fromRGB(37, 42, 49)
+    optionButton.BackgroundTransparency = 0.16
+    optionButton.BorderSizePixel = 0
+    optionButton.Font = Enum.Font.GothamMedium
+    optionButton.Text = actionName
+    optionButton.TextColor3 = Color3.fromRGB(230, 234, 239)
+    optionButton.TextSize = 11
+    optionButton.LayoutOrder = index
+    optionButton.ZIndex = 21
+    optionButton.Parent = shortcutPopup
+    optionButton.MouseButton1Click:Connect(function()
+        if shortcutEditingSlot then
+            shortcutSlots[shortcutEditingSlot] = actionName
+            closeShortcutPicker()
+            refreshShortcuts()
+        end
+    end)
+end
+
+for index = 1, 4 do
+    local button = Instance.new("TextButton")
+    button.Name = "ShortcutSlot_" .. tostring(index)
+    button.Size = UDim2.new(1, 0, 0, 31)
+    button.BackgroundColor3 = Color3.fromRGB(38, 43, 50)
+    button.BackgroundTransparency = 0.22
+    button.BorderSizePixel = 0
+    button.AutoButtonColor = true
+    button.Font = Enum.Font.GothamMedium
+    button.TextColor3 = Color3.fromRGB(230, 234, 239)
+    button.TextSize = 10
+    button.LayoutOrder = index
+    button.Parent = shortcutPanel
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(130, 139, 149)
+    stroke.Transparency = 0.62
+    stroke.Thickness = 0.7
+    stroke.Parent = button
+    shortcutButtons[index] = button
+    button.MouseButton1Click:Connect(function()
+        if shortcutEditing then
+            openShortcutPicker(index)
+        else
+            local action = shortcutActions[shortcutSlots[index]]
+            local option = action and Options[action.option]
+            if option then
+                pcall(function()
+                    option:SetValue(not (option.Value == true))
+                end)
+                refreshShortcuts()
+            end
+        end
+    end)
+end
+
+refreshShortcuts()
+
+shortcutEditButton.MouseButton1Click:Connect(function()
+    shortcutEditing = not shortcutEditing
+    shortcutEditButton.Text = shortcutEditing and "完成" or "编辑"
+    if not shortcutEditing then closeShortcutPicker() end
+end)
+
+shortcutLockButton.MouseButton1Click:Connect(function()
+    shortcutLocked = not shortcutLocked
+    shortcutLockButton.Text = shortcutLocked and "已锁" or "锁定"
+end)
+
+local shortcutDragging = false
+local shortcutDragInput = nil
+local shortcutDragStart = nil
+local shortcutPanelStart = nil
+
+shortcutTitle.InputBegan:Connect(function(input)
+    if shortcutLocked then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        shortcutDragging = true
+        shortcutDragInput = input
+        shortcutDragStart = input.Position
+        shortcutPanelStart = shortcutPanel.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if not shortcutDragging or shortcutLocked then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - shortcutDragStart
+        shortcutPanel.Position = UDim2.new(
+            shortcutPanelStart.X.Scale,
+            shortcutPanelStart.X.Offset + delta.X,
+            shortcutPanelStart.Y.Scale,
+            shortcutPanelStart.Y.Offset + delta.Y
+        )
+        if shortcutPopup.Visible then openShortcutPicker(shortcutEditingSlot or 1) end
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input == shortcutDragInput or input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        shortcutDragging = false
+        shortcutDragInput = nil
+    end
+end)
+
+task.spawn(function()
+    while shortcutGui.Parent do
+        refreshShortcuts()
+        task.wait(0.2)
+    end
+end)
+
 
 Players.PlayerAdded:Connect(function(p)
 task.wait(0.5)
@@ -4045,7 +4313,5 @@ SaveManager:SetIgnoreIndexes({ "MenuKeybind" })
 ThemeManager:SetFolder("MyScriptHub")
 SaveManager:SetFolder("MyScriptHub/CatGG")
 SaveManager:SetSubFolder("specific-place")
-SaveManager:BuildConfigSection(Tabs.UISettings)
-ThemeManager:ApplyToTab(Tabs.UISettings)
 SaveManager:LoadAutoloadConfig()
 Library.ToggleKeybind = Options.MenuKeybind
