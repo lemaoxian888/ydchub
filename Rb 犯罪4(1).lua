@@ -4238,7 +4238,7 @@ shortcutPopupLayout.Padding = UDim.new(0, 3)
 shortcutPopupLayout.SortOrder = Enum.SortOrder.LayoutOrder
 shortcutPopupLayout.Parent = shortcutPopup
 
-(function()
+;(function()
 local shortcutActions = {
     ["隐身"] = {option = "InvisibleToggle"},
     ["飞天"] = {option = "FlyToggle"},
