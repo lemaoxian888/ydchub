@@ -4134,8 +4134,7 @@ shortcutGui.Name = ""
 shortcutGui.ResetOnSpawn = false
 shortcutGui.DisplayOrder = 1001
 shortcutGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-local shortcutParent = UI_PARENT or resolveGuiParent()
-shortcutGui.Parent = shortcutParent
+shortcutGui.Parent = CoreGui
 
 local shortcutPanel = Instance.new("Frame")
 shortcutPanel.Name = "RightShortcuts"
